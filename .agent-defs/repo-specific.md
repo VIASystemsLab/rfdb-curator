@@ -5,17 +5,38 @@ module, this one applies.
 
 ## Repository modules
 
-This repository's own modules; the general ones are listed in `AGENTS.md`. When you
-add, rename or remove one, update this table in the same change.
+This repository's own modules; the general ones are listed in `AGENTS.md`. Every
+file in `.agent-defs/` is listed in exactly one of the two tables. When you add,
+rename or remove one, update its table in the same change.
 
 | File | Covers |
 | - | - |
+| [upgrades.md](upgrades.md) | Checking, running and verifying version upgrades |
 | [build-commands.md](build-commands.md) | Environment setup, Compose lifecycle, seeding/data reset, linting, RDF validation |
 | [editor-runtime.md](editor-runtime.md) | Runtime diagnostics for the Compose stack (both backends, both frontends, Oxigraph, Garage), waiting for readiness |
 | [testing.md](testing.md) | Running tests (once per member), the live suite, checking frontend changes without a browser |
 | [planning-docs.md](planning-docs.md) | Format for design/implementation plan documents in `.temp/` |
 
 Load them when the task touches their area, not otherwise.
+
+## Local-only files
+
+Where the shared rules call `.temp/`, `CLAUDE.md` and `.claude/` gitignored, here
+they are excluded from git per clone, in `.git/info/exclude`, not in the committed
+`.gitignore`. A fresh clone has neither the files nor the exclusion: before
+creating any of them, add these lines to `.git/info/exclude`:
+
+```
+.temp/
+CLAUDE.md
+.claude/
+```
+
+Then confirm all three are ignored:
+
+```bash
+git check-ignore -v .temp/ CLAUDE.md .claude/
+```
 
 ## Focus before acting
 
@@ -76,6 +97,14 @@ in `platform.md`: no `npm`, `npx` or Node on the host. Every frontend command
 goes through `docker compose run --rm --no-deps <service>`; the commands are in
 `build-commands.md` → "Frontend Environment Setup" and "Validation and Tests".
 
+## Frontends stay static in production
+
+No server-side Node in production. Vite is a dev server only; production serves
+the built files with Caddy (`proxy/spa.Caddyfile`). Reject any option that needs
+server-side rendering, a Node runtime or a framework's server mode (React
+Router's "framework mode", for one): routing and data fetching stay client-side.
+This also keeps the dependencies small.
+
 ## RDF, Turtle and SHACL
 
 - **Turtle prefixes:** declare all used prefixes at the top of every `.ttl`
@@ -109,6 +138,16 @@ Two checks, when asked or before relying on the copy:
   latest release and read upstream's `CHANGELOG.md` in between. A MAJOR
   release changes what validates. This needs the network, so ask first.
 
+## Prompts for another repository
+
+When writing a prompt for an agent working in another repository, such as the
+upstream schema repository, do not mention this repository, its code, or how it
+consumes the result. Ask only for changes that repository would want even if
+this one did not exist. Let that agent work facts out from its own files; do not
+pass in data only this side has, such as a list copied from here. A request that
+fails the check is solved here instead, and the leftover is reported to the
+user. Another repository should not do work that serves a single consumer.
+
 ## Python and naming
 
 Imports go standard library → third-party → local package:
@@ -132,9 +171,25 @@ docstrings: [testing.md](testing.md).
 | Python functions / variables | `snake_case` | `merge_related_entities` |
 | RDF data resources | `rfdb:PascalCase` | `rfdb:SanPietroburgo` |
 | SHACL shapes | `rfdbs:` + suffix `Shape` | `rfdbs:SourceShape` |
-| Git branches | `<type>/<short-description>`, the type a commit type (`git-workflow.md`, "Branch names") | `chore/react-19` |
+| Git branches | `<type>/<short-description>`: the type one of the commit types in `git-workflow.md`, the description lowercase and hyphenated; a branch that spans several types takes its main one | `fix/live-suite`, `chore/react-19` |
+
+**Derived files are named by prefix.** A file cut, filtered or converted from
+another starts with the source file's full name, then the modifiers:
+`glottolog_language_dev_subset.ttl` from `glottolog_language.ttl`, not
+`glottolog_dev_subset.ttl`. A sorted listing then puts each derived file next to
+its source, and the name says where it came from. The script that makes it takes
+the same name.
 
 Sanitize error messages before they reach users or logs.
+
+## Backward compatibility is the user's call
+
+Adds to `working-style.md`, "Asking", and to `code-style.md`'s rule against
+backwards-compatibility shims. **Ask before assuming backward compatibility is
+needed.** Existing data, stored files, IRI formats, API callers, tests written
+against today's behaviour: none of them is a reason to keep old behaviour, accept
+an old format alongside a new one, or soften a design, until the user says it is.
+Whether compatibility is an actual requirement is only the user's decision.
 
 ## Configuration is never a code edit
 
@@ -166,6 +221,26 @@ are deletions and need the same explicit approval, plus a check of what is
 about to go (run the equivalent `SELECT` and report the count first). See
 `build-commands.md` → "Seeding and Data Reset".
 
+## Checks
+
+Run from the repo ROOT before every commit, adjusted to the changed areas. None
+of these reaches the network, and none rewrites files.
+
+```bash
+git status --short
+uv run --offline ruff check .
+uv run --offline ruff format --check .
+```
+
+Plus the three Python suites, one run per member ([testing.md](testing.md) →
+"Running Tests"), and, when frontend code changed, the frontend lint and build
+in their containers ([build-commands.md](build-commands.md) → "Validation and
+Tests"; see "Frontend runs in a container"). Those pull the Node base image if it
+is not local, so ask first.
+
+The pre-commit hooks run `ruff check --fix` and `ruff format`, which rewrite
+files.
+
 ## Versioning
 
 The whole repository carries one version.
@@ -185,6 +260,55 @@ The whole repository carries one version.
   to confirm the run on GitHub is green (no `gh`), and only then create and push
   the tag. A tag on a commit with red CI has to be moved and force-pushed, which
   changes a published reference.
+
+## Outside the repository
+
+None.
+
+## Relaxations
+
+### PR descriptions: changes grouped by topic
+
+Relaxes `git-workflow.md`, "What goes in a PR", Changes: "One line per commit,
+in commit order". In a PR body's **Changes** section, group the commits by
+topic, so the section reads as what the PR does rather than the order the work
+happened in. One bullet per topic, a short line saying what changed, with the
+commits it covers. Keep commit order within a topic, and keep a single-commit
+topic as one line. Follow-up fixes to work in the same PR (a CI pin corrected, a
+doc adjusted) join the topic they fix rather than standing alone.
+
+### Image pins follow "Version pins"
+
+Relaxes `platform.md`, "Images": "Pin image tags exactly". Pin every image tag,
+never `latest` and never an open-ended range, in the form "Version pins" below
+gives: major.minor for base images, with the listed exceptions.
+
+### Configuration goes through one settings layer
+
+Relaxes `python-package.md`, opening list: "Configuration is read at module
+level: `os.environ.get("NAME", default)` for a setting with a default,
+`os.environ["NAME"]` for a required one". Configuration is read from the
+environment through one settings layer, never scattered `os.environ` calls: a
+typed class that validates at startup (pydantic-settings, as
+`rfdb-core/rfdb_core/config.py` does). Prefer code that receives the settings
+object, so tests can construct it with overrides. Defaults and required settings
+still follow `code-style.md`.
+
+### When to share code
+
+Relaxes `working-style.md`, "Scope": "Duplicated logic in two or three places is
+fine; a premature helper is not". Adds to `code-style.md`, "Prefer the general
+rule to the special case".
+
+- **No helper for a single use**, or for uses that only might appear, unless it
+  clearly improves readability or makes the code testable.
+- **Once the same logic exists in a second place**, expose what varies as
+  parameters with sensible defaults, as `code-style.md` describes.
+- **Copies that must evolve independently stay copies**, with a comment saying
+  why.
+- **Duplication you find in existing code is the user's call.** Where it spans
+  several lines or several places, point it out with a proposed refactoring and
+  let the user decide; do not refactor unasked.
 
 ## Version pins
 
@@ -207,6 +331,15 @@ unread. The exceptions:
 
 - `dxflrs/garage`: publishes no major.minor tags.
 - `oxigraph/oxigraph`: the user's choice.
+
+## Security advisories are always fixed
+
+Adds to `upgrades.md`, "Fix security findings inside the declared ranges first".
+Every advisory an audit reports is fixed, runtime and development-only alike.
+Whether to fix it is never a question: plan the bump as part of the work,
+propose it, and ask at most about when. A fix that needs a new major version is
+still its own decision, and network, branch and commit permissions apply as
+usual.
 
 ## GitHub Actions and CI
 
@@ -234,6 +367,17 @@ pinned is in "Version pins" above.
 
 ## Commits
 
+### Name the change, never the tooling
+
+Adds to `git-workflow.md`, "Message format" and "What goes in a PR". Commit
+messages, PR and issue text, review replies, docs and every other committed file
+describe the change, never the agent tooling that produced it: no plugin or
+skill name, version, commit hash or path. Write "update the shared agent rules",
+not the name of what ran the update. Check messages, handoff notes and staged
+diffs for such a name before committing or handing text over. Where a trace
+seems unavoidable, say so and ask. The only exception is the user saying, for
+that commit, to commit it as it is.
+
 ### Shared files across commits
 
 Stricter than `git-workflow.md`. If a proposed multi-commit split would put
@@ -250,32 +394,11 @@ user** how to proceed. Do not try to separate the changes yourself.
 - Only ever attempt such a split process on a **double-confirmed, explicit**
   user request that names the process.
 
-### Before every commit
-
-```bash
-git status --short
-uv run --offline ruff check . && uv run --offline ruff format --check .  # from the repo ROOT
-```
-
-Plus the three Python suites ([testing.md](testing.md)) and, when frontend code
-changed, the frontend lint (see "Frontend runs in a container"). Adjust checks
-to the changed areas.
-
 ### Pre-commit hooks
 
 What the hooks run and how to install them: [build-commands.md](build-commands.md) →
-"Pre-commit hooks". They do not run the test suites, so "Before every commit" above
-still applies.
-
-### PR descriptions: changes grouped by topic
-
-This replaces `git-workflow.md`'s "one line per commit, in commit order" for this
-repository. In a PR body's **Changes** section, group the commits by topic, so
-the section reads as what the PR does rather than the order the work happened
-in. One bullet per topic, a short line saying what changed, with the commits it
-covers. Keep commit order within a topic, and keep a single-commit topic as one
-line. Follow-up fixes to work in the same PR (a CI pin corrected, a doc
-adjusted) join the topic they fix rather than standing alone.
+"Pre-commit hooks". They do not run the test suites, so "Checks" above still
+applies.
 
 ### Lockfile changes and the hooks
 
@@ -290,3 +413,17 @@ commit made while it is pending, rather than leaving it unstaged.
 Never write an unbounded wait loop. The rule, the template and the Oxigraph
 liveness-versus-readiness caveat: [editor-runtime.md](editor-runtime.md) → "Waiting
 for Readiness".
+
+## The memory store holds pointers
+
+Adds to `00-core.md`, "What to keep, and where". A memory entry is a one-line
+pointer to where the content lives: a committed file, or a note in `.temp/`.
+Notes, plans and state go in that file, never in the entry. The user cannot see
+the memory store, and wants nothing kept where they cannot read it.
+
+## Length is the author's call
+
+When editing a paper or other text with a length limit, never compile it to
+count pages, never measure it against the limit, never flag overflow and never
+propose cuts to fit. Write the text that was asked for and stop. Compile only
+when asked, or to check that it still builds.
