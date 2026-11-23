@@ -6,11 +6,8 @@ helpers, configuration and dependencies. In Python:
 - Type hints use `X | None` unions, not `Optional[X]`.
 - `logging.getLogger(__name__)` per module. No `print()` in package code; CLI
   progress output is the exception.
-- Configuration is read from the environment through one settings layer, never
-  scattered `os.environ` calls: a typed class that validates at startup
-  (pydantic-settings where pydantic is already a dependency, otherwise a frozen
-  dataclass filled in one module). Prefer code that receives the settings
-  object, so tests can construct it with overrides.
+- Configuration is read at module level: `os.environ.get("NAME", default)` for
+  a setting with a default, `os.environ["NAME"]` for a required one.
 - Module docstrings explain why the module exists.
 - Blocking CPU work called from an `async def` route goes through a thread pool,
   never inline.
@@ -19,24 +16,17 @@ helpers, configuration and dependencies. In Python:
 
 ## Checks
 
-Run the checks the repository defines, as CI runs them. Where this repository's
-own rules name its check commands, those win. For a single package:
+Run the commands under Checks in `repo-specific.md`, and still reason about
+correctness explicitly rather than treating green as proof. Say plainly when a
+change is unverified.
 
-```bash
-uv run --offline ruff check .
-uv run --offline pytest -q
-```
-
-`--offline` stops a moved lockfile from turning a test run into a download. If
-it fails for a missing package, ask before syncing.
-
-In a uv workspace (a `[tool.uv.workspace]` table in the root `pyproject.toml`)
-whose members share top-level package names, run pytest once per member, from
-each member's directory: a single run from the root collects every member under
-one rootdir, and the same-named packages shadow each other.
-
-Run them, and still reason about correctness explicitly rather than treating
-green as proof. Say plainly when a change is unverified.
+When writing them for a uv project, run each tool with `uv run --offline`: it
+stops a moved lockfile from turning a test run into a download. If one fails
+for a missing package, ask before syncing. In a uv workspace, where the root
+`pyproject.toml` has a `[tool.uv.workspace]` table, run the tests per member,
+`uv run --offline --directory <member> pytest -q`: pytest run from the root
+collects every member under one rootdir, and two members shipping the same
+top-level package name shadow each other.
 
 ## Version bumps
 

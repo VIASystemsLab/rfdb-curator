@@ -1,7 +1,7 @@
 # The `.temp/` directory
 
 `.temp/` is local scratch space, excluded from git per clone in `.git/info/exclude`
-(see "Local-only files" in `AGENTS.md`): design brainstorms, deployment notes,
+(see "Local-only files" in `repo-specific.md`): design brainstorms, deployment notes,
 working documents, handoff notes. It may also hold large local artifacts, so
 list it before acting on it. Do not assume everything there is text.
 

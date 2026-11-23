@@ -22,6 +22,18 @@ even where they break these rules.
 - **Say it once.** If a fact belongs in two places, put it in the one a reader
   will look in and link from the other. Repetition is how documentation goes
   stale in one copy and not the other.
+
+  The same holds across repositories. A fact another repository owns may be
+  copied here only as far as this repository's own work needs it, marked with
+  its owner: repository name, file and heading. Work from the copy. Read the
+  owner only when a task would change the fact, or when the copy disagrees with
+  what you observe. Then the owner wins: stop and say that the change belongs in
+  the owner, since that is outside this repository. When you make a copy,
+  suggest that the owner also record that this repository depends on the fact.
+  Whether, where, how and when to record it is the user's call, case by case.
+  When a fact here records that other repositories depend on it and a task
+  changes it, name them as needing the update. Never write where another
+  repository is cloned on this machine: that path exists only on this machine.
 - **Be brief.** Cut any sentence that survives only to soften another one. No
   preamble, no restating the question, no summary of what you just said.
 - **Write documentation as what to do, not as what is not needed.** "Run

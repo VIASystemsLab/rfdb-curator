@@ -5,7 +5,7 @@
 - `.env` and friends are gitignored and stay that way. `.env.example` holds
   placeholder keys only, never real values.
 - Never echo, log, or paste a secret value into a commit message, a document, a
-  scratch file, or chat.
+  scratch file, a memory store, or chat.
 - A value that has ever been committed is compromised forever, whatever the
   current tree looks like. Never reproduce one anywhere, including in a
   deployment secret.
@@ -22,7 +22,9 @@
 
 Reaching any host other than localhost is the user's call. Ask first, every
 time, and wait for a yes. A yes covers the requests it was given for, not the
-next ones.
+next ones. A read the user asks for can be its own yes: see "Reads the user
+asks for". Reading what `repo-specific.md` lists under "Outside the
+repository" needs none.
 
 Each request states:
 
@@ -55,5 +57,35 @@ environment, and downloads, whenever the lockfile has moved; `uv run --offline`
 does not.
 
 Where this clone has the permission rules (`.claude/settings.json`, written
-per clone), they prompt for the common commands above, but they cannot see a
-URL opened from inside a script. The rule holds either way.
+per clone), they prompt for or block the common commands above, but they cannot
+see a URL opened from inside a script. The rule holds either way.
+
+## Reads the user asks for
+
+A read the user asks for is its own yes only when all of the conditions for its
+kind hold.
+
+**Over the network:**
+
+1. It is one command, and it contacts only the host or system the user named.
+2. It only reads. It changes nothing, remote or local: no file, cache,
+   lockfile, session or login state.
+3. It uses no credential, stored or not: no login, token, key or network
+   profile.
+4. It sends nothing the user did not name.
+
+**A file outside this repository:**
+
+1. It is one file, and the user named it, by path or so that only one file
+   fits.
+2. It is only read: never run, sourced or changed.
+3. It holds no credential. Kubeconfigs, `.netrc`, cloud credential files, SSH
+   keys and `.env` files usually do.
+4. Rule 9 of the core rules still applies: check its size first.
+
+Show the exact command in the same message, then run it. If any condition
+fails, or you are not sure it holds, ask as for any other request. Name what
+the user may not know: every other request or file it needs, what it sends,
+what it changes, and which credential it uses. Running a program outside this
+repository, even with `--version`, is not covered by this section, and still
+needs a yes.

@@ -33,13 +33,43 @@ apply, they say how.
 
 ## Images
 
-Pin every image tag. Never `latest`, never an open-ended range. Which form each
-pin takes is in `repo-specific.md`, "Version pins". Secrets and `.env` follow
-`security.md`.
+Pin image tags exactly. Never `latest`, never an open-ended range. Secrets and
+`.env` follow `security.md`.
 
 ## Compose files
 
-The compose files carry the deployment values; keep each equal to the code's
-default for that setting (the general rule is in `code-style.md`, configuration).
-When they drift, the service works locally and fails in deployment, which is the
+Keep the default in the code and the value in `compose.yml` in agreement. When
+they drift, the service works locally and fails in deployment, which is the
 worst way to find out.
+
+## Clusters
+
+Where this repository deploys to a Kubernetes cluster: a cluster is remote and
+reached with stored credentials, so `kubectl`, and any other cluster client
+such as `oc`, acts as the user on a shared system.
+
+- **Name the cluster on every command**, run or proposed: `--kubeconfig` and
+  `--context` both, since a context name alone can match another file's
+  cluster. Never set `KUBECONFIG`, and never change any kubeconfig's current
+  context.
+- **Which kubeconfig and context reach which cluster is a local fact**: look
+  in the memory store, and ask if it is not there. Which clusters there are,
+  and what runs where, belongs in `overview.md`.
+- **A read** (`get`, `describe`, `logs`, `diff`) reaches the network with
+  stored credentials: it needs a yes, every time.
+- **A change** (`apply`, `create`, `delete`, `edit`, `patch`, `scale`,
+  `rollout`) is the user's to run, unless this repository's own rules allow
+  agents to change a cluster, under Relaxations, naming this section and the
+  clusters. Even then, for each one:
+  1. run `kubectl diff`, or the command with `--dry-run=server`, and show the
+     result;
+  2. give the exact command, naming the cluster, and wait for a yes to that
+     command;
+  3. afterwards, read back what changed and report it.
+
+  A `delete` names each resource: never a selector, `--all` or a namespace.
+- **`exec`** runs exactly the command shown, never an interactive shell. A
+  command that does not only read counts as a change.
+- **On a Secret, key names only**: never `-o yaml` or `-o json`, never its
+  data or its annotations, which can hold the data too. Never `env` or
+  `printenv` without arguments in a pod.
