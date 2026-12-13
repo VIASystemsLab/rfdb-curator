@@ -241,6 +241,21 @@ is not local, so ask first.
 The pre-commit hooks run `ruff check --fix` and `ruff format`, which rewrite
 files.
 
+## Languages and system requirements
+
+The languages, runtimes and system tools this repository allows, for the code
+and for its tooling, checks and hooks included. Anything else is a new
+dependency, which `code-style.md` says how to confirm.
+
+- git, sh and pre-commit, which the shared checks need
+- CSS
+- HTML
+- JavaScript
+- Python
+- Node.js, with npm, in containers only (see "Frontend runs in a container")
+- Docker and Docker Compose, which the platform rules use
+- uv, ruff and pytest, which the python-package rules use
+
 ## Versioning
 
 The whole repository carries one version.
@@ -334,7 +349,7 @@ unread. The exceptions:
 
 ## Security advisories are always fixed
 
-Adds to `upgrades.md`, "Fix security findings inside the declared ranges first".
+Extends `upgrades.md`, "Fix security findings inside the declared ranges first".
 Every advisory an audit reports is fixed, runtime and development-only alike.
 Whether to fix it is never a question: plan the bump as part of the work,
 propose it, and ask at most about when. A fix that needs a new major version is
