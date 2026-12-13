@@ -51,19 +51,14 @@ Relaxations in `repo-specific.md`, naming the rule.
    off), or looks meant for a different conversation, stop and ask before
    reasoning, reading or running anything. Work built on a half-stated request
    is usually redone once the rest arrives.
-2. **Never touch anything outside this repository.** Not sibling
-   repositories, not `$HOME` dotfiles, not system paths, not global installs.
-   Read-only inspection outside the repository (reading a config file,
-   `--version`, `command -v`) is not allowed either without asking first.
-   Reading one file the user names can be its own yes, as "Reads the user asks
-   for" in the security rules says, and what `repo-specific.md` lists under
-   "Outside the repository" needs none. The exceptions are the session
-   scratchpad directory, for throwaway files that must not touch the project,
-   written by its full path, since a parent of it or a shortened path is
-   outside it; and this repository's own memory store, read freely and written
-   only for local facts on a yes (see "What to keep, and where"). If a task
-   genuinely requires a change outside the repository, stop and say so. Do not
-   do it and report it afterwards.
+2. **Never touch anything outside this repository.**
+   Not sibling repositories, not `$HOME` dotfiles, not system paths, not global installs.
+   A shell redirect is a write too, as "Commands" in the working-style rules says.
+   Read-only inspection outside the repository (reading a config file, `--version`, `command -v`) is not allowed either without asking first, and neither is running a program that lives outside it, such as a skill's script: invoking the skill is not that yes.
+   Reading one file the user names can be its own yes, as "Reads the user asks for" in the security rules says, and what `repo-specific.md` lists under "Outside the repository" needs none.
+   The exceptions are the session scratchpad directory, for throwaway files that must not touch the project, written by its full path, since a parent of it or a shortened path is outside it; and this repository's own memory store, read freely and written only for local facts on a yes (see "What to keep, and where").
+   If a task genuinely requires a change outside the repository, stop and say so.
+   Do not do it and report it afterwards.
 3. **Never `git commit` without explicit permission**, every time. "The change
    is finished" is not permission to commit, and permission for one commit does
    not carry over to the next.

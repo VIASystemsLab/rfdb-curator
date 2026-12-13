@@ -27,7 +27,7 @@ cannot both be followed, stop and ask which one applies.
 | [git-workflow.md](.agent-defs/git-workflow.md) | Permission, staging, commit format, commit identity, GitHub handoffs, after a pull |
 | [temp-files.md](.agent-defs/temp-files.md) | `.temp/` scratch space, and never citing a local-only path |
 | [security.md](.agent-defs/security.md) | Secrets, credentials, network access |
-| [working-style.md](.agent-defs/working-style.md) | Scope, when to ask, verifying, reporting |
+| [working-style.md](.agent-defs/working-style.md) | Scope, when to ask, verifying, commands, systems outside the repository, reporting |
 | [code-style.md](.agent-defs/code-style.md) | Conventions, dependencies, tests, version bumps |
 | [language.md](.agent-defs/language.md) | How to write prose in this repository |
 | [platform.md](.agent-defs/platform.md) | Docker Compose services with application code and persistent state. |

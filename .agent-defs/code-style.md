@@ -14,10 +14,20 @@ comment density, its idioms.
   value the deployment config sets; a required one has no default and fails at
   startup, naming the variable. Whether a new setting is required is a design
   decision: ask.
-- **No new runtime dependency without asking.** Manifests and lockfiles are
-  edited through the package manager, never by hand, and with the version CI
-  pins. An older local tool can silently rewrite the lockfile format and turn a
-  one-line change into a whole-file diff.
+- **Use only the languages and system tools the repository allows.**
+  `repo-specific.md` lists them under "Languages and system requirements", for
+  the code and for its tooling, checks and hooks included. That counts what a
+  tool runs underneath: a Python package that wraps a Java program brings in
+  Java. Where the list is missing or not yet confirmed, what the repository
+  already uses is all it allows.
+- **A new dependency needs a separate, double confirmation.** A package, a
+  runtime or a system tool, for the code or for its tooling, is asked in a
+  question of its own, never bundled with another. Ask first whether to add
+  it; then, naming everything it brings in (language, runtime, system tool,
+  download), whether to go ahead. One answer never covers both. Manifests and
+  lockfiles are edited through the package manager, never by hand, and with
+  the version CI pins. An older local tool can silently rewrite the lockfile
+  format and turn a one-line change into a whole-file diff.
 - Avoid backwards-compatibility shims, unused `_var` renames, re-exported dead
   types, or "removed" comments unless compatibility is an actual requirement.
   Delete dead code outright when it is clearly unused.

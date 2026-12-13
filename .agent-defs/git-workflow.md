@@ -135,12 +135,12 @@ scripts/hooks/no-local-paths
 scripts/hooks/validate-commit-msg.sh -m "fix(api): guard empty metadata [BOT]"
 ```
 
-pre-commit runs the same checks where it is installed, but not every clone has
-it. A non-zero exit means do not commit. Fix the cause and check again. Where
-the harness runs the `PreToolUse` git guard, it also blocks a commit message
-without `[BOT]` or with a trailer, and bulk staging. Treat a block as a correct
-catch, not an obstacle to route around.
-Never use `--no-verify`.
+pre-commit runs the same checks where the repository commits its config and
+the clone has installed pre-commit, which not every clone has. A non-zero exit
+means do not commit. Fix the cause and check again. Where the harness runs the
+`PreToolUse` git guard, it also blocks a commit message without `[BOT]` or
+with a trailer, and bulk staging. Treat a block as a correct catch, not an
+obstacle to route around. Never use `--no-verify`.
 
 **Do not add trailers.** No `Co-Authored-By:`, no `Signed-off-by:`, no
 generated-with footer. The `[BOT]` marker is the convention and it is
@@ -204,13 +204,10 @@ it. `gh` acts *now*, as them, on something they have not seen.
 
 ### Shape of a handoff note
 
-Two parts, split at the first `---`. Above the rule: branch state, the
-`pull/new/` URL, the title in a fenced block to copy, and anything the user
-should know *before* sending, including caveats, omissions and questions.
-Below the rule: the PR body and nothing else, provenance line included, so it
-can be selected in one go and pasted into the description box without editing.
-Nothing that is not part of the PR body may appear below the rule. Headings
-inside the body start at `##`.
+A handoff note is a draft to send, as "Reporting" in the working-style rules says.
+Above the `---`: branch state, the `pull/new/` URL, the title in a fenced block to copy, the findings of the review "Verifying" asks for, and anything else the user should know *before* sending, including caveats, omissions and questions.
+Below it: the PR body, provenance line included, so it can be pasted into the description box in one go.
+Headings inside the body start at `##`.
 
 ### What goes in a PR
 

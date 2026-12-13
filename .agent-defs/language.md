@@ -39,6 +39,15 @@ even where they break these rules.
 - **Write documentation as what to do, not as what is not needed.** "Run
   `npm ci` first" beats "no global install required". A prerequisites section
   lists prerequisites and nothing else.
+- **One sentence per line, one topic per sentence**, in Markdown written for people to read, such as a README, docs or these rules.
+  End each sentence with a line break instead of wrapping at a fixed width.
+  List items do the same, with continuation lines indented under the item.
+  A sentence says one thing: a fact, a reason or an instruction.
+  When it holds two, split it.
+  Apply this to the passages you write, edit or review.
+  Never reflow a file only to apply it.
+  In a repository that uses these rules, leave the files they were set up with as they are: `AGENTS.md`, `CLAUDE.md` and the shared and profile modules.
+  They change only when the shared rules are updated.
 - **Put anything meant to be copied in a fenced block of its own.** A command,
   path, URL or value the reader should paste goes in a fenced code block, one
   command per line, with no `$` prompt, no trailing punctuation and no comment
