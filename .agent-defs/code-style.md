@@ -10,6 +10,13 @@ comment density, its idioms.
   constraint, an invariant, a workaround. Never add a comment restating what
   the identifier and structure already say.
 - Prefer clear, boring code over clever code. Optimise for the next reader.
+- **Every module or script opens with a comment or docstring saying why it exists**, for a file written or touched, not as a sweep.
+- **In Python, support only versions that still receive security fixes**, never an end-of-life one, and write an optional type as `X | None`, not `Optional[X]`.
+  A minimum older than that is raised as an upgrade, on a yes.
+- **Derived files are named by prefix.**
+  A file cut, filtered or converted from another starts with the source file's full name, then the modifiers: `cities_dev_subset.csv` from `cities.csv`, not `dev_cities.csv`.
+  A sorted listing then puts each derived file next to its source, and the script that makes it takes the same name.
+  Where a tool fixes the name, or `repo-specific.md` gives another scheme, that wins.
 - Configuration comes from the environment. A setting with a default uses the
   value the deployment config sets; a required one has no default and fails at
   startup, naming the variable. Whether a new setting is required is a design
@@ -29,7 +36,8 @@ comment density, its idioms.
   the version CI pins. An older local tool can silently rewrite the lockfile
   format and turn a one-line change into a whole-file diff.
 - Avoid backwards-compatibility shims, unused `_var` renames, re-exported dead
-  types, or "removed" comments unless compatibility is an actual requirement.
+  types, or "removed" comments unless compatibility is an actual requirement,
+  which only the user decides (see "Asking" in `working-style.md`).
   Delete dead code outright when it is clearly unused.
 - Do not reformat unrelated code.
 
@@ -58,12 +66,26 @@ comment density, its idioms.
 
 ## Prefer the general rule to the special case
 
-A component should expose what varies as parameters with sensible defaults, so
-the next use retunes it by overriding a value rather than by copying the rule
-and editing the copy. Name it for what it is, not for where it first appeared.
+- **No helper for a single use**, or for uses that only might appear, unless it clearly improves readability or makes the code testable.
+- **Once the same logic exists in a second place**, expose what varies as parameters with sensible defaults, so the next use retunes it by overriding a value rather than by copying the rule and editing the copy.
+  Name it for what it is, not for where it first appeared.
+- **Copies that must evolve independently stay copies**, with a comment saying why.
+- **Duplication found in existing code is the user's call.** Point it out with a proposed refactoring, and do not refactor unasked.
 
 **One number, one job.** If a value is doing two jobs at once, give the second
 job its own name before you change either.
+
+## Upgrades
+
+Changing the version of a runtime, a library, a base image, a CI action or a build tool:
+
+- **Find every place the version is stated**, manifests, lockfiles, images, CI jobs, scripts and docs, and change them together.
+- **Check the target from primary sources**, the registry, the publisher's release page or the official docs, never from memory: its support status, and the minimum versions it requires of its runtime and peers, which can force another upgrade.
+  Looking them up needs a network yes like any other request.
+- **Read the release notes for every major version crossed**, and search the code for what each removed or changed.
+- **Confirm the exact tag or release exists before pinning it.** Never infer one tag from another.
+- **Verify from a clean install of the lockfile, and confirm that what runs is the new version**: caches, old images and long-running processes keep the old one after the files have changed.
+- What only CI or production can check stays unverified until it runs there: say so before pushing.
 
 ## Versioning
 

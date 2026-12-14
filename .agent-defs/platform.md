@@ -33,13 +33,15 @@ apply, they say how.
 
 ## Images
 
-Pin image tags exactly. Never `latest`, never an open-ended range. Secrets and
-`.env` follow `security.md`.
+Pin every image tag. Never `latest`, never an open-ended range.
+Pin exactly unless `repo-specific.md` gives another form, such as major.minor so that patch releases arrive on the next rebuild.
+Secrets and `.env` follow `security.md`.
 
 ## Compose files
 
-Keep the default in the code and the value in `compose.yml` in agreement. When
-they drift, the service works locally and fails in deployment, which is the
+The compose files carry the deployment values: keep each equal to the code's
+default for that setting (the general rule is in `code-style.md`, under
+configuration). When they drift, the service works locally and fails in deployment, which is the
 worst way to find out.
 
 ## Clusters

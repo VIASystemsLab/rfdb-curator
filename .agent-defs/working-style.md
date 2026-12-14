@@ -4,15 +4,19 @@
 
 - Do exactly what is asked. No unrequested features, refactors, or
   "while I am here" cleanups. A bug fix does not require surrounding tidy-up.
+  No unrequested judgements of the result either, such as measuring a text
+  against a length limit or proposing cuts to fit; "Verifying" still applies.
 - No speculative abstraction. Do not build for hypothetical future needs.
-  Duplicated logic in two or three places is fine; a premature helper is not.
+  When to share code and when to leave a copy is in `code-style.md`, "Prefer
+  the general rule to the special case".
 - No half-finished work. Either finish it in the same pass or flag it clearly
   as incomplete. Never leave it silently half-done.
 - Do not add error handling, retries, fallbacks, or input validation for cases
   that cannot occur given how the code is actually called. Validate at real
   boundaries: user input, external APIs, network, file I/O.
 - Prefer editing existing files over creating new ones. Do not create
-  documentation or planning files unless asked.
+  documentation or planning files in the repository without prior approval;
+  notes in `.temp/` follow `temp-files.md`.
 
 ## Asking
 
@@ -21,6 +25,9 @@
   in five seconds what would cost a long exploration to work out.
 - Prefer short direct questions. Always ask when a destructive action or a
   large refactor is implied rather than stated.
+- **Ask before assuming backward compatibility is needed.**
+  Existing data, stored files, identifier or URL formats, API callers, tests written against today's behaviour: none of them is a reason to keep old behaviour, accept an old format alongside a new one, or soften a design, until the user says it is.
+  Where `repo-specific.md` names what must stay compatible, that is the answer.
 - **On infrastructure or environment failures**, including auth errors, hangs,
   sandbox limits and missing credentials, stop and ask. Do not retry with
   workarounds, not even diagnostic ones. A failing environment is the user's to
@@ -119,6 +126,13 @@ Core rule 2 stops before any change to one; these say what to bring to that stop
   Guard against accidents first, and against misuse only when the answer calls for it.
   This decides what you build for the system's users.
   It never relaxes the security rules, which govern what you do yourself.
+
+## Requests to another project
+
+An issue, a PR, an upstream note, or a prompt for an agent working there asks only for what that project would want for itself.
+State the problem as it affects that project and its users.
+A case from this repository may show it happening, but the request never rests on how this repository uses the result, and passes on nothing that project cannot check from its own files.
+A request that only makes sense for this repository is solved here instead, and what is left is reported to the user.
 
 ## Reporting
 

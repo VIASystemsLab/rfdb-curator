@@ -146,6 +146,17 @@ obstacle to route around. Never use `--no-verify`.
 generated-with footer. The `[BOT]` marker is the convention and it is
 sufficient.
 
+**Name the change, never the tooling that set up these rules.**
+Commit messages, PR and issue text, review replies, docs and every other committed file describe the change, with no name, version, commit hash or path of what set the rules up or updated them.
+Write "update the shared agent rules".
+Check messages, handoff notes and staged diffs for such a name before committing or handing text over; where one seems unavoidable, say so and ask.
+
+## Branch names
+
+`<type>/<short-description>`: the type is one of the commit types above, the description lowercase and hyphenated, such as `fix/login-timeout` or `chore/node-24`.
+A branch that spans several types takes its main one.
+Where `repo-specific.md` gives another scheme, that wins.
+
 ## Commit identity comes from the clone's git config
 
 The commit identity for this repository is set in the clone's own git config,
@@ -194,6 +205,7 @@ over: write the PR title and body to a `bot-*.md` note in `.temp/`, give the
 issues, reviews and releases. `gh` acts under the user's own credentials on a
 shared remote, and a PR opened from here is visible to everyone watching the
 repository before they have read a word of it.
+Pushing a branch that has no PR yet is the request for its handoff note: write the note in the same turn as the push, without asking, and never fold it into a question about other work.
 
 **This is about the CLI, not about GitHub.** Writing and committing Actions
 workflows is approved standing infrastructure. Do not hedge them: wire the real

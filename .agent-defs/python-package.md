@@ -3,12 +3,10 @@
 `code-style.md` holds the general conventions, including type hints, private
 helpers, configuration and dependencies. In Python:
 
-- Type hints use `X | None` unions, not `Optional[X]`.
 - `logging.getLogger(__name__)` per module. No `print()` in package code; CLI
   progress output is the exception.
-- Configuration is read at module level: `os.environ.get("NAME", default)` for
-  a setting with a default, `os.environ["NAME"]` for a required one.
-- Module docstrings explain why the module exists.
+- Configuration is read from the environment through one settings layer, never scattered `os.environ` calls: a typed class that validates at startup, pydantic-settings where pydantic is already a dependency, otherwise a frozen dataclass filled in one module.
+  Code receives the settings object, so tests can build one with overrides.
 - Blocking CPU work called from an `async def` route goes through a thread pool,
   never inline.
 - The package manager is uv add / uv lock: `pyproject.toml` and the lockfile are

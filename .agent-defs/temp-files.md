@@ -1,7 +1,6 @@
 # The `.temp/` directory
 
-`.temp/` is local scratch space, excluded from git per clone in `.git/info/exclude`
-(see "Local-only files" in `repo-specific.md`): design brainstorms, deployment notes,
+`.temp/` is local scratch space, kept out of git: design brainstorms, deployment notes,
 working documents, handoff notes. It may also hold large local artifacts, so
 list it before acting on it. Do not assume everything there is text.
 
@@ -56,6 +55,6 @@ account name besides. Write paths relative to the repository root, and say
 "this repository" rather than naming where it lives. `scripts/hooks/no-local-paths`
 rejects a commit that adds one, but the rule is not to write it at all.
 
-Corollary: a `paths-ignore:` entry for an ignored or excluded path in a CI trigger
-is dead config as well as a mention. Such a file can never appear in a
-pushed diff, so the entry can never match.
+Corollary: a `paths-ignore:` entry for an ignored or excluded path in a CI
+trigger is dead config as well as a mention.
+Such a file can never appear in a pushed diff, so the entry can never match.

@@ -74,7 +74,7 @@ Relaxations in `repo-specific.md`, naming the rule.
 7. **One commit per topic**, and every commit you author ends its subject line
    with `[BOT]` and carries no trailers: no `Co-Authored-By:`, no
    `Signed-off-by:`, no generated-with footer. Never a commit called "update".
-8. **`.temp/` is gitignored scratch space.** Read it freely, say which file and
+8. **`.temp/` is local scratch space, kept out of git.** Read it freely, say which file and
    why before writing, never overwrite an existing file without a named yes,
    never commit it, and never point a committed file at anything in it.
 9. **Know a file's size before reading it whole.** A large file read whole
@@ -109,6 +109,8 @@ Relaxations in `repo-specific.md`, naming the rule.
     is under "Network access" in the security rules. A read the user asks for
     can be its own yes, as "Reads the user asks for" there says, and a read
     `repo-specific.md` lists under "Outside the repository" needs none.
+    Neither does `git fetch`, `git ls-remote` or `git remote show`, run alone
+    against a remote on github.com.
 14. **Delegated work carries only the user's yes.** An agent working from
     another agent's brief cannot ask the user. It may do something that needs
     a yes only where the brief passes on one the user gave, naming the request
