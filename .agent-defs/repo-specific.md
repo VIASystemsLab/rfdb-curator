@@ -182,15 +182,6 @@ the same name.
 
 Sanitize error messages before they reach users or logs.
 
-## Backward compatibility is the user's call
-
-Adds to `working-style.md`, "Asking", and to `code-style.md`'s rule against
-backwards-compatibility shims. **Ask before assuming backward compatibility is
-needed.** Existing data, stored files, IRI formats, API callers, tests written
-against today's behaviour: none of them is a reason to keep old behaviour, accept
-an old format alongside a new one, or soften a design, until the user says it is.
-Whether compatibility is an actual requirement is only the user's decision.
-
 ## Configuration is never a code edit
 
 A value that a deployment or a fork is expected to change is a setting, read
