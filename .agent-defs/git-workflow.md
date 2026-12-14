@@ -11,10 +11,10 @@ Permission to commit or push does not waive the checks: see "Verifying" in
 `working-style.md`.
 
 Free without asking, all read-only: `git status`, `git diff`, `git log`,
-`git show`, `git blame`, `git remote -v`, and `git rev-parse` (the current
-branch is `git rev-parse --abbrev-ref HEAD`). Every other `git branch` form
-asks, listing included, because the permission rules cannot tell a listing
-from a deletion.
+`git show`, `git blame`, `git remote -v`, `git check-attr`, and
+`git rev-parse` (the current branch is `git rev-parse --abbrev-ref HEAD`).
+Every other `git branch` form asks, listing included, because the permission
+rules cannot tell a listing from a deletion.
 
 `git checkout -- <path>` discards a file's changes. That is a destructive file
 operation, not a branch switch, and it needs permission too.
@@ -52,6 +52,10 @@ not one commit called "update".
 - Do not mix a config or `.gitignore` change with feature work.
 - Do not fold in "while I was there" edits. Commit them separately, or leave
   them unstaged and mention them.
+- A formatting-only change (whitespace, quotes, import order, nothing that
+  changes behaviour) is a commit of its own, typed `chore`. Where the
+  repository keeps a `.git-blame-ignore-revs`, add its hash once it is on the
+  default branch: a squash or rebase merge changes the hash.
 
 State the intended commit split to the user **before** asking for permission,
 so they approve a plan and not a surprise.
@@ -103,10 +107,13 @@ tell agent-authored commits from hand-authored ones at a glance.
 
 - **type**: feat fix docs refactor perf test build ci chore data
 - **scope**: optional, a real part of this repository
+- **`!`**: right before the colon, `feat(api)!:`, when the change breaks
+  something that depends on it; the body says what breaks
 - **subject**: imperative ("add", not "added" or "adds"), lowercase first
   letter, no trailing period
 - **`[BOT]`**: literal, uppercase, the **last** token of the subject line
-- subject line 72 characters or fewer, including `[BOT]`
+- subject line: aim for 64 characters or fewer, including `[BOT]`; 72 is the
+  hard limit
 
 ```
 fix(nav): keep the mobile menu open across route changes [BOT]
@@ -128,28 +135,27 @@ scripts/hooks/no-local-paths
 scripts/hooks/validate-commit-msg.sh -m "fix(api): guard empty metadata [BOT]"
 ```
 
-pre-commit runs the same checks where it is installed, but not every clone has
-it. A non-zero exit means do not commit. Fix the cause and check again. Where
-the harness runs the `PreToolUse` git guard, it also blocks an inline `-m`
-message without `[BOT]`, and bulk staging. Treat a block as a correct catch,
-not an obstacle to route around.
-Never use `--no-verify`.
+pre-commit runs the same checks where the repository commits its config and
+the clone has installed pre-commit, which not every clone has. A non-zero exit
+means do not commit. Fix the cause and check again. Where the harness runs the
+`PreToolUse` git guard, it also blocks a commit message without `[BOT]` or
+with a trailer, and bulk staging. Treat a block as a correct catch, not an
+obstacle to route around. Never use `--no-verify`.
 
 **Do not add trailers.** No `Co-Authored-By:`, no `Signed-off-by:`, no
 generated-with footer. The `[BOT]` marker is the convention and it is
 sufficient.
 
+**Name the change, never the tooling that set up these rules.**
+Commit messages, PR and issue text, review replies, docs and every other committed file describe the change, with no name, version, commit hash or path of what set the rules up or updated them.
+Write "update the shared agent rules".
+Check messages, handoff notes and staged diffs for such a name before committing or handing text over; where one seems unavoidable, say so and ask.
+
 ## Branch names
 
-`<type>/<short-description>`: the type is one of the commit types above, the
-description lowercase and hyphenated. A branch that spans several types takes
-its main one. For example:
-
-```
-fix/live-suite
-chore/react-19
-refactor/schema-decoupling
-```
+`<type>/<short-description>`: the type is one of the commit types above, the description lowercase and hyphenated, such as `fix/login-timeout` or `chore/node-24`.
+A branch that spans several types takes its main one.
+Where `repo-specific.md` gives another scheme, that wins.
 
 ## Commit identity comes from the clone's git config
 
@@ -184,9 +190,14 @@ fails, stop and report it rather than committing unsigned.
 
 ## Never reach for the `gh` CLI
 
-Do not run any `gh` command unless the user asked for that specific command, or
-you offered alternatives and they picked one. This covers reads (`gh pr list`,
-`gh run view`) as well as writes.
+Never run a `gh` command, read or write. For a read, an unauthenticated,
+read-only `curl` to the public API usually does the job, and needs a network yes
+like any other request. A repository may allow `gh` only by a relaxation in
+`repo-specific.md` that names this rule. You add one only after the user has
+confirmed it, and only once it is shown that no read-only `curl` can do the
+same, for a private repository, for instance. Never check whether `gh` is
+installed, and never install it: installing it and signing in are the user's,
+and only where such a relaxation exists.
 
 The default for anything GitHub-side is to prepare the material and hand it
 over: write the PR title and body to a `bot-*.md` note in `.temp/`, give the
@@ -194,6 +205,7 @@ over: write the PR title and body to a `bot-*.md` note in `.temp/`, give the
 issues, reviews and releases. `gh` acts under the user's own credentials on a
 shared remote, and a PR opened from here is visible to everyone watching the
 repository before they have read a word of it.
+Pushing a branch that has no PR yet is the request for its handoff note: write the note in the same turn as the push, without asking, and never fold it into a question about other work.
 
 **This is about the CLI, not about GitHub.** Writing and committing Actions
 workflows is approved standing infrastructure. Do not hedge them: wire the real
@@ -204,13 +216,10 @@ it. `gh` acts *now*, as them, on something they have not seen.
 
 ### Shape of a handoff note
 
-Two parts, split at the first `---`. Above the rule: branch state, the
-`pull/new/` URL, the title in a fenced block to copy, and anything the user
-should know *before* sending, including caveats, omissions and questions.
-Below the rule: the PR body and nothing else, provenance line included, so it
-can be selected in one go and pasted into the description box without editing.
-Nothing that is not part of the PR body may appear below the rule. Headings
-inside the body start at `##`.
+A handoff note is a draft to send, as "Reporting" in the working-style rules says.
+Above the `---`: branch state, the `pull/new/` URL, the title in a fenced block to copy, the findings of the review "Verifying" asks for, and anything else the user should know *before* sending, including caveats, omissions and questions.
+Below it: the PR body, provenance line included, so it can be pasted into the description box in one go.
+Headings inside the body start at `##`.
 
 ### What goes in a PR
 
@@ -231,6 +240,10 @@ One to three sentences: the problem, and why this is the fix.
 
 - One line per commit, in commit order.
 
+## After merge
+
+- Who or what is affected, and what each has to do.
+
 ## Verified
 
 - The command run and its result, e.g. `pytest`: 42 passed.
@@ -242,12 +255,20 @@ One to three sentences: the problem, and why this is the fix.
   build) that were actually run, with their results. A check that was skipped
   is listed as skipped, with the reason. If a behaviour change has no automated
   check, say how it was checked by hand.
-- Add a section only when the repository's own rules ask for one.
+- **After merge** is there wherever others depend on the repository: what
+  the merge fixes or improves, who or what is affected (users, code that
+  depends on it, a deployment), and what each has to do. When nothing changes
+  for one of them, say so. Where nobody else depends on the repository, leave
+  it out.
+- Add any other section only when the repository's own rules ask for one.
 - Keep the body under about 200 words. If it needs more, the PR covers more
   than one topic: split it rather than lengthening the description.
 
 **Size:** one topic per PR, as for commits. An unrelated fix found on the way
-goes in its own PR.
+goes in its own PR. An update of the shared agent rules is the exception: its
+committed changes are one commit of their own, `chore: update the shared agent
+rules [BOT]`, in the next PR, with its own line under Changes, unless the user
+asks for a PR for it. Until then they stay uncommitted where the update ran.
 
 ### PR descriptions carry a provenance line
 
@@ -273,3 +294,44 @@ extend to commit messages, which take no trailers of any kind.
 The line is only accurate once the author has read the text. That is why it
 ships inside the `.temp/` note rather than going up through `gh`: the user
 pastes it, so the user has seen it.
+
+### What goes in an issue
+
+An issue reports a problem, something that breaks or is wrong, or asks for
+one change. Never a plan, meeting notes or a list of tasks. The title names
+the problem or the change, not the fix. The body, in this order:
+
+- **Current**: what happens, with the command or request and its output;
+- **Why it is a problem**;
+- **Expected**;
+- **Where**: the file, endpoint or page.
+
+Reproduce a problem before writing it up, and say so if you could not.
+
+## After a pull
+
+When a pull from the remote lands, check the work around the code as well as
+the code. All of it only reads; whatever it turns up to change waits for a yes.
+
+1. **What arrived.** The new commits and tags, and anything they add, rename
+   or remove that someone has to follow: an environment variable, a
+   dependency, a release step.
+2. **Local work.** Uncommitted changes, and local branches with commits on no
+   remote. A branch whose commits all arrived under other hashes, rebased or
+   squashed before the merge, is stale: `--cherry-mark` marks each such commit
+   `=`. Propose deleting it. Say whether a local branch or an uncommitted
+   change touches what arrived.
+3. **Open notes.** The notes in `.temp/`, and the memory store where the tool
+   keeps one. Sort their open items into done by what arrived, affected by it,
+   and still open, and propose marking the done ones.
+4. **Checks that only read**, such as the tests. A check that can rewrite
+   files is under "Verifying" in the working-style rules.
+5. **What stays unchecked.** Name it: the state of issues and PRs on the
+   remote, and anything else that needs the network.
+
+```bash
+git log --oneline --decorate ORIG_HEAD..HEAD
+git status --short --branch
+git log --branches --not --remotes --oneline --decorate
+git log --oneline --left-right --cherry-mark <default branch>...<branch>
+```

@@ -129,7 +129,7 @@ Test functions should include concise docstrings describing the intent and expec
 
 ## Before Committing
 
-The checklist is in [repo-specific.md](repo-specific.md) → "Before every commit".
+The checklist is in [repo-specific.md](repo-specific.md) → "Checks".
 
 ## Hooks
 

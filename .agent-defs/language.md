@@ -22,11 +22,32 @@ even where they break these rules.
 - **Say it once.** If a fact belongs in two places, put it in the one a reader
   will look in and link from the other. Repetition is how documentation goes
   stale in one copy and not the other.
+
+  The same holds across repositories. A fact another repository owns may be
+  copied here only as far as this repository's own work needs it, marked with
+  its owner: repository name, file and heading. Work from the copy. Read the
+  owner only when a task would change the fact, or when the copy disagrees with
+  what you observe. Then the owner wins: stop and say that the change belongs in
+  the owner, since that is outside this repository. When you make a copy,
+  suggest that the owner also record that this repository depends on the fact.
+  Whether, where, how and when to record it is the user's call, case by case.
+  When a fact here records that other repositories depend on it and a task
+  changes it, name them as needing the update. Never write where another
+  repository is cloned on this machine: that path exists only on this machine.
 - **Be brief.** Cut any sentence that survives only to soften another one. No
   preamble, no restating the question, no summary of what you just said.
 - **Write documentation as what to do, not as what is not needed.** "Run
   `npm ci` first" beats "no global install required". A prerequisites section
   lists prerequisites and nothing else.
+- **One sentence per line, one topic per sentence**, in Markdown written for people to read, such as a README, docs or these rules.
+  End each sentence with a line break instead of wrapping at a fixed width.
+  List items do the same, with continuation lines indented under the item.
+  A sentence says one thing: a fact, a reason or an instruction.
+  When it holds two, split it.
+  Apply this to the passages you write, edit or review.
+  Never reflow a file only to apply it.
+  In a repository that uses these rules, leave the files they were set up with as they are: `AGENTS.md`, `CLAUDE.md` and the shared and profile modules.
+  They change only when the shared rules are updated.
 - **Put anything meant to be copied in a fenced block of its own.** A command,
   path, URL or value the reader should paste goes in a fenced code block, one
   command per line, with no `$` prompt, no trailing punctuation and no comment

@@ -31,6 +31,7 @@ Required format:
 
     type     one of: feat fix docs refactor perf test build ci chore data
     scope    optional, lowercase letters, digits and . _ / -
+    !        optional, marks a breaking change, right before the colon
     subject  imperative, lowercase first letter, no trailing full stop,
              at least 10 characters
     marker   the literal [BOT], uppercase, as the last token

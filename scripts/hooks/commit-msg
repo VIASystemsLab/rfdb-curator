@@ -2,10 +2,11 @@
 #
 # Enforce the commit message format:
 #
-#     <type>(<scope>): <subject>[ [BOT]]
+#     <type>(<scope>)[!]: <subject>[ [BOT]]
 #
 # type    feat fix docs refactor perf test build ci chore data
 # scope   optional, lowercase letters, digits and . _ / -
+# !       optional, marks a breaking change, right before the colon
 # subject imperative, lowercase first letter, no trailing full stop
 #
 # The subject line must be 72 characters or fewer. A trailing " [BOT]" marks a
@@ -28,8 +29,8 @@ msg=$(sed -e '/^# -* >8 -*$/,$d' -e '/^#/d' "$1" | sed '/./,$!d')
 subject=$(printf '%s\n' "$msg" | head -n 1)
 
 # The way out is for people only: an agent's commit is the one this hook
-# exists to hold to the format, and an agent never uses --no-verify
-# (.agent-defs/git-workflow.md).
+# exists to hold to the format, and an agent never uses --no-verify (core
+# rule 15, "Never route around a guard").
 fail() {
     echo "commit-msg: $1" >&2
     echo "  $subject" >&2
@@ -69,10 +70,11 @@ if printf '%s' "$body" | grep -iq '\[ *bot *\]'; then
     fail "the [BOT] marker must be the literal ' [BOT]' at the end of the subject"
 fi
 
-pattern='^(feat|fix|docs|refactor|perf|test|build|ci|chore|data)(\([a-z0-9._/-]+\))?: [a-z].*[^.]$'
+pattern='^(feat|fix|docs|refactor|perf|test|build|ci|chore|data)(\([a-z0-9._/-]+\))?!?: [a-z].*[^.]$'
 if ! printf '%s' "$body" | grep -Eq "$pattern"; then
-    fail "subject line does not match <type>(<scope>): <subject>" \
+    fail "subject line does not match <type>(<scope>)[!]: <subject>" \
 "  type      feat fix docs refactor perf test build ci chore data
+  !         optional, a breaking change, right before the colon
   subject   imperative, lowercase first letter, no trailing full stop"
 fi
 
