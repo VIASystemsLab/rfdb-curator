@@ -46,6 +46,12 @@ class Settings(BaseServiceSettings):
             ``seed_test_data_on_startup`` is ``true``.
             Example: ``data/rfdb_data.ttl``
 
+        validation_schema_path: SHACL file saves are validated against, when it
+            differs from ``schema_path`` (which still builds the forms). Unset or
+            empty: ``schema_path``. It must state the same ``owl:Ontology`` and
+            ``owl:versionInfo`` as ``schema_path``, or startup fails.
+            Example: ``schema/rfdb_schema_no_recursion.ttl``
+
         reset_data_on_startup: Wipe the store and re-seed at startup. When
             ``true``, every graph is erased (``DROP ALL`` plus ``CLEAR DEFAULT``)
             before any seed files are loaded, not only ``data_graph_uri``.
@@ -79,6 +85,13 @@ class Settings(BaseServiceSettings):
 
     data_path: str
     """Path to the test-fixture Turtle file (e.g. ``data/rfdb_data.ttl``)."""
+
+    validation_schema_path: str | None = None
+    """SHACL file to validate saves against; unset or empty means ``schema_path``.
+
+    The rfdb schema ships a copy without the link-level ``sh:node`` that a
+    link's ``sh:class`` already covers, which reports each error once, on the
+    record that has it. Forms keep reading ``schema_path``."""
 
     # ------------------------------------------------------------------ #
     # Startup behaviour — writer-only                                      #

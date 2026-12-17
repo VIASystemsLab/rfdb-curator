@@ -12,6 +12,7 @@ For the conventions your schema must follow, see the data-model contract in
 | What | Where | If you skip it |
 |---|---|---|
 | Your schema, with `sh:declare` for every prefix and `owl:versionInfo` | `SCHEMA_PATH` | the rfdb schema is loaded; without `sh:declare`, IRIs are not shortened to CURIEs; without a version, a startup warning |
+| The file saves are validated against | `VALIDATION_SCHEMA_PATH`: your schema's validation copy, or empty for `SCHEMA_PATH` | the curator refuses to start, because the default is the rfdb schema's copy and it states another ontology |
 | Base IRIs | `DATA_BASE_URI`, `SCHEMA_BASE_URI` | the services refuse to start (production) or use the rfdb namespaces (development) |
 | Named graph | `DATA_GRAPH_URI` | records go into the rfdb graph name |
 | Controlled vocabularies and sample data | `VOCAB_PATH`, `DATA_PATH`, `SEED_VOCAB_ON_STARTUP`, `SEED_TEST_DATA_ON_STARTUP` | the rfdb vocabularies are seeded |
@@ -28,8 +29,8 @@ For the conventions your schema must follow, see the data-model contract in
 Where settings go:
 
 - **Development (Compose):** a repo-root `.env`. `docker-compose.yml` passes
-  `SCHEMA_PATH`, `VOCAB_PATH`, `DATA_PATH`, `DATA_GRAPH_URI` and both base IRIs
-  to the backends, falling back to the rfdb values when they are unset.
+  `SCHEMA_PATH`, `VALIDATION_SCHEMA_PATH`, `VOCAB_PATH`, `DATA_PATH`, `DATA_GRAPH_URI`
+  and both base IRIs to the backends, falling back to the rfdb values when they are unset.
 - **Production:** `.env.prod` (copy `.env.prod.example`). The same variables
   are read from it, with the same fallbacks, except that the base IRIs are
   required.
@@ -44,7 +45,10 @@ a literal `$` is written `$$`, so a template's `$1` appears there as `$$1`.
 ## Your schema
 
 Put your schema file in `schema/`, next to the rfdb one, and point `SCHEMA_PATH`
-at it, for example `SCHEMA_PATH=/app/schema/myschema.ttl`. Compose mounts the
+at it, for example `SCHEMA_PATH=/app/schema/myschema.ttl`. Set
+`VALIDATION_SCHEMA_PATH=` (empty) to validate against the same file, or point it
+at a copy derived for validation that states the same `owl:Ontology` and
+`owl:versionInfo`. Compose mounts the
 whole `schema/` directory into both backends, so any file there is visible to
 them. Vocabulary and sample-data files go in `data/` the same way.
 
