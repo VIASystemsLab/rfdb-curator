@@ -29,7 +29,7 @@ on it; where an open task builds on something already shipped, that context is n
 - [ ] Auto-refresh entity lists (e.g. "has place" relations) when backend data changes behind the scenes.
 - [ ] Records pagination with a default page size of 20 (frontend side; pairs with cursor-based SPARQL pagination under [Backend](#backend)).
 - [ ] Real-time validation — debounced SHACL checking on blur/change via `POST /api/v1/curator/validate`. The route exists; the editor does not call it yet.
-- [ ] UI language switch (English / Italian). The schema names shapes and fields in both languages (`sh:name`), and vocabulary concepts carry an Italian `rdfs:label` with an English `skos:altLabel`, but the backend picks English for every label (`_english_first` in [schema_extractor.py](rfdb-core/rfdb_core/schema_extractor.py), `preferred_label` in [graph.py](dataexplorer-backend/api/graph.py)). Let the user pick the language in each UI, defaulting to the browser's: the shapes and entity endpoints return every language (or take a `lang` parameter), and the frontends choose. Cover shape and field names, controlled-vocabulary labels, entity labels, and the options of a type choice (a shape-level `sh:xone`/`sh:or` of classes), which today show the class's local name until the schema labels them.
+- [ ] UI language switch (English / Italian). The schema names shapes and fields in both languages (`sh:name`), and vocabulary concepts carry an Italian `rdfs:label` with an English `skos:altLabel`, but the backend picks English for every label (`_english_first` in [schema_extractor.py](rfdb-core/rfdb_core/schema_extractor.py), `preferred_label` in [graph.py](dataexplorer-backend/api/graph.py)). Let the user pick the language in each UI, defaulting to the browser's: the shapes and entity endpoints return every language (or take a `lang` parameter), and the frontends choose. Cover shape and field names, controlled-vocabulary labels, entity labels, and the options of a type choice (a shape-level `sh:xone`/`sh:or` of classes), whose branches carry labels in both languages and today show the English one.
 - [ ] **DECIDE — the graph explorer's graph library.** It uses `reactflow` 11, the legacy
   line; its successor is `@xyflow/react` 12 (renamed package, API changes). Evaluate moving
   to it or to another library, against the explorer's needs (ELK layout, expanding nodes,
@@ -96,23 +96,16 @@ Changes that touch only the SHACL shapes or the RDF model are tracked in the
 schema repository, where this repository's `schema/rfdb_schema.ttl` comes from. Items here need work
 in this repository too.
 
-- [ ] **Finish the move to rfdb-schema 3.0.0.** The shapes, vocabulary and example data are at
-  `v3.0.0` (see [schema/README.md](schema/README.md)); forms inherit fields through a shape-level
-  `sh:node` and offer `sh:xone` type choices. Open, each waiting on the schema repository:
-  - validate against the derived `schema/schema_no_recursion.ttl`: its `v3.0.0` copy uses other
-    prefix names (`geo1:`, `schema1:`) and fails the prefix check, so it is copied once a fix is
-    released; then compare the validation tests' results with both files;
-  - subjects created in the form: the shape asks only for `source:Subject`, while the model
-    expects `skos:Concept` in `rfdb:SubjectScheme` too (roles and document types likewise);
-    waiting for the schema to state this in the shapes;
-  - labels for type-choice options (see the UI language switch).
-- [ ] **Migrate the deployed data to the 3.0.0 model.** The deployed store drifted from the model
-  long before 3.0.0, so start by exporting it and validating it against 3.0.0 to size the job.
+- [ ] **Migrate the deployed data to the 3.1.0 model.** The deployed store drifted from the model
+  long before 3.x, so start by exporting it and validating it against
+  `schema/rfdb_schema_no_recursion.ttl` to size the job.
   Known gaps: places need exactly one level (`core:City`, `core:PhysicalSite` for venues, …);
   subjects typed `cidoc:E89_Propositional_Object` become `source:Subject`, `skos:Concept` in
   `rfdb:SubjectScheme`; donors need `foaf:Agent` plus exactly one of Person/Organization; works
   linked from an Expression or Performance need both `lrmoo:F1_Work` and `mm:MusicEntity`; every
-  `lrmoo:F1_Work` needs exactly one title; Agent Roles carry only declared properties. Back up
+  `lrmoo:F1_Work` needs exactly one title; Agent Roles carry only declared properties; every
+  subject, role and source type the curator created needs `skos:Concept` and its scheme
+  (`rfdb:SubjectScheme`, `rfdb:RoleTypeScheme`, `rfdb:DocumentTypeScheme`). Back up
   first and count each change with a `SELECT` before writing.
 
 - [ ] **Links that state several classes, in the class-only fallback.** A link field picks its
