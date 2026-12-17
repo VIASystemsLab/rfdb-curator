@@ -27,9 +27,22 @@ alongside ``targetClass`` in the entity's ``@type`` array — ``targetClass`` al
 never satisfies the ``sh:or`` constraint, and it must stay in ``@type`` too so
 entity-listing queries (which match ``targetClassUri`` exactly) keep finding it.
 
+Inherited fields
+----------------
+A ``sh:node`` on the NodeShape itself (not inside a property shape) names a
+parent shape whose constraints also apply to every focus node of this one, so
+its property shapes are this shape's fields too. ``_property_nodes()`` merges
+them, followed transitively, parent fields first, and every reader of a shape's
+fields (the descriptor's ``properties``, the shape role) uses the merged set.
+A cycle of node-level ``sh:node`` is rejected at load. A ``sh:node`` inside a
+property shape is different: it names the linked record's form and adds no field.
+``targetClass`` and the additional types (``sh:class`` on the shape) are never
+inherited.
+
 Shape roles
 -----------
-Every NodeShape is classified into one of two roles by ``_infer_shape_role()``:
+Every NodeShape is classified into one of two roles by ``_infer_shape_role()``,
+on its merged fields:
 
   ``standalone-entity``
       The shape has an ``rdfs:label`` property — it models a first-class named
@@ -74,7 +87,7 @@ match dirty fields against ``record.triples[].predicate`` when building the
 
 Caching
 -------
-Parsed shapes are cached in ``_cache`` after the first access.  The schema file
+Parsed shapes are built once, at construction, and cached in ``_cache``.  The schema file
 is read exactly once per process lifetime.  To pick up schema changes a process
 restart is required.
 """
@@ -187,6 +200,9 @@ class SchemaExtractor:
         # The schema's own release (owl:versionInfo), or None if it states none.
         self.version: str | None = _declared_version(self.graph)
         self._cache: dict[str, dict[str, Any]] | None = None
+        # Build the registry now, so a malformed schema (a cycle of node-level
+        # sh:node) fails at load rather than on the first request.
+        self._shapes()
 
     # ------------------------------------------------------------------
     # Public API
@@ -234,6 +250,24 @@ class SchemaExtractor:
                 self._cache[str(shape_uri)] = self._extract_shape(shape_uri)
         return self._cache
 
+    def _property_nodes(self, shape_uri: URIRef, _path: tuple[URIRef, ...] = ()) -> list:
+        """A shape's property shapes, inherited ones included, parent fields first.
+
+        Follows every node-level ``sh:node`` transitively. A parent reached by two
+        routes contributes its fields once.
+
+        Raises:
+            ValueError: the node-level ``sh:node`` links form a cycle.
+        """
+        if shape_uri in _path:
+            chain = " -> ".join(str(s) for s in (*_path, shape_uri))
+            raise ValueError(f"Cycle of node-level sh:node in the schema: {chain}")
+        nodes: list = []
+        for parent in sorted(self.graph.objects(shape_uri, SH.node)):
+            nodes.extend(self._property_nodes(parent, (*_path, shape_uri)))
+        nodes.extend(self.graph.objects(shape_uri, SH.property))
+        return list(dict.fromkeys(nodes))
+
     def _extract_shape(self, shape_uri: URIRef) -> dict[str, Any]:
         """Extract all relevant metadata for a single NodeShape."""
         g = self.graph
@@ -260,7 +294,7 @@ class SchemaExtractor:
         # Extract and filter out None results from property extraction
         properties = [
             prop
-            for prop_node in g.objects(shape_uri, SH.property)
+            for prop_node in self._property_nodes(shape_uri)
             if (prop := self._extract_property(prop_node)) is not None
         ]
 
@@ -434,11 +468,11 @@ class SchemaExtractor:
     def _infer_shape_role(self, shape_uri: URIRef) -> str:
         """Classify a shape as 'standalone-entity' or 'helper-bridge'.
 
-        Policy: a shape that declares an rdfs:label property is a standalone entity
-        (it has its own identity and label).  A shape without rdfs:label is a
-        helper/bridge node that only exists to connect other entities.
+        Policy: a shape with an rdfs:label property, its own or inherited, is a
+        standalone entity (it has its own identity and label).  A shape without
+        rdfs:label is a helper/bridge node that only exists to connect other entities.
         """
-        for prop_node in self.graph.objects(shape_uri, SH.property):
+        for prop_node in self._property_nodes(shape_uri):
             path = self.graph.value(prop_node, SH.path)
             if path == RDFS.label:
                 return "standalone-entity"
