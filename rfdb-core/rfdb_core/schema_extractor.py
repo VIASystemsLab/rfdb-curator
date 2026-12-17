@@ -18,14 +18,16 @@ produces structured descriptors that drive two things:
 
 Polymorphic type selection
 --------------------------
-A shape may declare ``sh:or`` directly on the shape node, with every branch a
-single ``sh:class`` constraint (e.g. ``ContributorShape``: Person | Organization
-under ``sh:targetClass foaf:Agent``). ``_extract_type_options()`` detects this
-pattern and returns it as ``typeOptions``, so the frontend can offer a "which
-concrete type is this?" selector at creation time. The chosen value is emitted
-alongside ``targetClass`` in the entity's ``@type`` array — ``targetClass`` alone
-never satisfies the ``sh:or`` constraint, and it must stay in ``@type`` too so
-entity-listing queries (which match ``targetClassUri`` exactly) keep finding it.
+A shape may declare ``sh:xone`` (exactly one) or ``sh:or`` (at least one)
+directly on the shape node, with every branch a single ``sh:class`` constraint:
+a choice of concrete type under a more general ``sh:targetClass``.
+``_extract_type_options()`` detects this pattern and returns it as
+``typeOptions``, so the frontend can offer a required "which concrete type is
+this?" selector. The chosen value is emitted alongside ``targetClass`` in the
+entity's ``@type`` array — ``targetClass`` alone never satisfies the constraint,
+and it must stay in ``@type`` too so entity-listing queries (which match
+``targetClassUri`` exactly) keep finding it. The form writes one choice, which
+satisfies either operator.
 
 Inherited fields
 ----------------
@@ -283,12 +285,11 @@ class SchemaExtractor:
             if (curie := _curie(klass, self._namespaces)) is not None
         ]
 
-        # Collect polymorphic type alternatives from a shape-level sh:or whose
-        # every branch is a single sh:class constraint (e.g. ContributorShape:
-        # sh:or ( [sh:class foaf:Person] [sh:class foaf:Organization] ) ). The
-        # frontend uses this to offer a "which concrete type is this?" selector
-        # at creation time, since sh:targetClass alone is too generic to satisfy
-        # the sh:or constraint on its own.
+        # Collect concrete-type alternatives from a shape-level sh:xone or sh:or
+        # whose every branch is a single sh:class constraint, e.g.
+        # sh:xone ( [sh:class ex:A] [sh:class ex:B] ). The frontend offers them
+        # as a required "which concrete type is this?" selector, since
+        # sh:targetClass alone is too generic to satisfy the constraint.
         type_options = self._extract_type_options(shape_uri)
 
         # Extract and filter out None results from property extraction
@@ -311,20 +312,21 @@ class SchemaExtractor:
         }
 
     def _extract_type_options(self, shape_uri: URIRef) -> list[dict[str, str]]:
-        """Return concrete-type choices from a shape-level sh:or/sh:class alternation.
+        """Return concrete-type choices from a shape-level sh:xone or sh:or of classes.
 
-        Only matches when every branch of the sh:or list is exactly one
-        sh:class constraint (no other constraint components). Returns an
-        empty list for shapes without this pattern, or for property-level
-        sh:or (e.g. datatype alternation), which this never inspects.
+        ``sh:xone`` is read first, then ``sh:or``. Only matches when every branch
+        of the list is exactly one sh:class constraint (no other constraint
+        components). Returns an empty list for shapes without this pattern, or
+        for property-level sh:or (e.g. datatype alternation), which this never
+        inspects.
         """
         g = self.graph
-        or_list_head = g.value(shape_uri, SH["or"])
-        if or_list_head is None:
+        list_head = g.value(shape_uri, SH.xone) or g.value(shape_uri, SH["or"])
+        if list_head is None:
             return []
 
         options: list[dict[str, str]] = []
-        for branch in Collection(g, or_list_head):
+        for branch in Collection(g, list_head):
             branch_triples = list(g.predicate_objects(branch))
             classes = [o for p, o in branch_triples if p == SH["class"]]
             if len(branch_triples) != 1 or len(classes) != 1:

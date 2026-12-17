@@ -302,10 +302,10 @@ export function buildJsonLdEntity(shape, fields, rawFormData) {
   if (shape?.targetClass) {
     const additionalTypes = shape.additionalTypes ?? []
     if (shape.typeOptions?.length > 0 && rawFormData.__typeChoice) {
-      // Polymorphic shape (shape-level sh:or/sh:class, e.g. ContributorShape):
-      // targetClass alone never satisfies the sh:or constraint, so the
-      // user-picked concrete type is asserted alongside it.
-      entity['@type'] = [shape.targetClass, rawFormData.__typeChoice]
+      // Type choice (shape-level sh:xone or sh:or of sh:class alternatives):
+      // targetClass alone never satisfies it, so the user-picked concrete
+      // type is asserted alongside targetClass and any additional types.
+      entity['@type'] = [shape.targetClass, ...additionalTypes, rawFormData.__typeChoice]
     } else {
       entity['@type'] =
         additionalTypes.length > 0 ? [shape.targetClass, ...additionalTypes] : shape.targetClass
