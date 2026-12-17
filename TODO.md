@@ -30,15 +30,6 @@ on it; where an open task builds on something already shipped, that context is n
 - [ ] Records pagination with a default page size of 20 (frontend side; pairs with cursor-based SPARQL pagination under [Backend](#backend)).
 - [ ] Real-time validation — debounced SHACL checking on blur/change via `POST /api/v1/curator/validate`. The route exists; the editor does not call it yet.
 - [ ] UI language switch (English / Italian). The schema names shapes and fields in both languages (`sh:name`), and vocabulary concepts carry an Italian `rdfs:label` with an English `skos:altLabel`, but the backend picks English for every label (`_english_first` in [schema_extractor.py](rfdb-core/rfdb_core/schema_extractor.py), `preferred_label` in [graph.py](dataexplorer-backend/api/graph.py)). Let the user pick the language in each UI, defaulting to the browser's: the shapes and entity endpoints return every language (or take a `lang` parameter), and the frontends choose. Cover shape and field names, controlled-vocabulary labels, entity labels, and the options of a type choice (a shape-level `sh:xone`/`sh:or` of classes), which today show the class's local name until the schema labels them.
-- [ ] **Editor: stale and racing requests.** Three fetches can show the wrong data:
-  - the record list's search (`ShapeRecordList.jsx`) fires on every keystroke, has no stale
-    guard, so an older answer can land last, and only logs errors to the console;
-  - the inspector's record fetch (`ValidationPanel.jsx`) has the same pattern;
-  - on the first render after Edit, `recordLoading` is still false, so the form briefly
-    renders the previous record (the comment in `App.jsx` marks it). Deriving the loading
-    state as "a record is selected and the loaded one is not it" closes it.
-  Fix with an ignore flag per effect (as the record fetch in `App.jsx` now has) and a short
-  debounce on the search.
 - [ ] **DECIDE — the graph explorer's graph library.** It uses `reactflow` 11, the legacy
   line; its successor is `@xyflow/react` 12 (renamed package, API changes). Evaluate moving
   to it or to another library, against the explorer's needs (ELK layout, expanding nodes,
@@ -257,8 +248,7 @@ in this repository too.
   `tests/core/test_triplestore_contract.py` and `tests/curator/test_validation_merge_planner.py`
   only open a TCP connection, once: share one helper that checks `/health`, as the live
   suite's fixture now does. App-import helpers are repeated in four files; a per-suite
-  fixture would do. The docstring of `tests/curator/test_seeder.py` lists only the
-  `VOCAB_PATH` cases, though the file also tests `bootstrap_store`.
+  fixture would do.
 - [ ] **Review the documentation: content, coherence, structure and style.** `README.md` and
   `docs/` (seven files). Check every statement against the code, remove what is said twice
   (one home, links elsewhere), make the files agree with each other and with
@@ -271,6 +261,11 @@ in this repository too.
   FastAPI's cached `get_settings()` with `Depends`, swapped in tests through
   `app.dependency_overrides`), refactor the tests to match, and record the practice in the
   rules (`python-package.md`, configuration).
+- [ ] **DECIDE — a code formatter for the frontends.** The Python side is formatted by
+  `ruff format`; the two frontends have only ESLint, so layout is kept by hand. Weigh adding
+  Prettier (run in the containers, checked in CI and pre-commit): one consistent style and no
+  layout review, against a new dev dependency, a first run that reformats many files in one
+  commit, and overlap with ESLint's style rules (`eslint-config-prettier` would be needed).
 - [ ] Investigate what dominates build/deploy time (backend especially) and whether it can be sped up.
 - [ ] Set up automated release to GitHub Releases and the GitHub package registry.
 - [ ] Verify versioning and commit tagging work with GitHub Actions (automatic release from tagged commits).
