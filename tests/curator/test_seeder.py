@@ -5,6 +5,13 @@ Covers the ``vocab_paths`` list handling:
 - JSON array with one path seeds one file
 - JSON array with two paths seeds both files
 - a missing file returns loaded=False without raising
+
+and ``bootstrap_store``, the step the lifespan and ``scripts/seed.py`` share:
+- it runs with no FastAPI app, from a store and a settings object
+- two runs load the same triples
+- it waits for the store to be ready before writing
+- a reset clears before seeding, never after
+- an unreachable store aborts instead of seeding
 """
 
 from __future__ import annotations
