@@ -81,7 +81,7 @@ frontend can consume. They:
 
 - loads the SHACL schema at `SCHEMA_PATH` (`schema/rfdb_schema.ttl` in this repository)
 - extracts all `sh:NodeShape` definitions
-- extracts field descriptors from `sh:property` blocks
+- extracts field descriptors from `sh:property` blocks, with those inherited through a shape-level `sh:node`
 - preserves shape labels and descriptions
 - resolves prefixes and compact IRIs
 - detects target classes
@@ -89,6 +89,7 @@ frontend can consume. They:
 - detects cardinality and repeatability
 - detects datatype alternatives from `sh:or`
 - detects linked shapes from `sh:node`
+- detects type choices from a shape-level `sh:xone` or `sh:or` of `sh:class`
 - detects expected target classes from `sh:class`
 - validates submitted payloads with pySHACL
 - merges referenced entities into validation graphs when needed
@@ -399,7 +400,7 @@ The extractor keeps enough information for both form rendering and validation fe
 
 Shape behavior in the UI is schema-driven, not hardcoded per class name.
 
-- If a shape declares a `sh:property` with `sh:path rdfs:label`, the extractor classifies it as a `standalone-entity`.
+- If a shape has a `sh:property` with `sh:path rdfs:label`, its own or inherited through a shape-level `sh:node`, the extractor classifies it as a `standalone-entity`.
 - If a shape has no `rdfs:label` property, the extractor classifies it as a `helper-bridge` shape.
 - If a parent property uses `sh:node` to point at a `helper-bridge` shape, the form generator exposes that field as a nested inline editor instead of a normal top-level linked entity form.
 

@@ -7,7 +7,7 @@ schema. This page lists only what the application itself relies on.
 The schema this repository ships is the rfdb model, maintained upstream in
 [rfdb-schema](https://github.com/VIASystemsLab/rfdb-schema). Its general
 modelling rules are in upstream's
-[application-rules.md](https://github.com/VIASystemsLab/rfdb-schema/blob/v2.2.2/docs/application-rules.md)
+[application-rules.md](https://github.com/VIASystemsLab/rfdb-schema/blob/v3.0.0/docs/application-rules.md)
 and are not repeated here: model alignment, explicit `@type`, literal, language
 and date policies, IRI rules, and naming across layers. For how shapes become
 forms and how validation runs, see [architecture.md](architecture.md).
@@ -43,7 +43,8 @@ guide's text in the curator frontend.
 
 The role of each shape is derived from the schema, never from its name:
 
-- **Standalone entity**: a shape with an `rdfs:label` property. It has its own
+- **Standalone entity**: a shape with an `rdfs:label` property, its own or
+  inherited (see below). It has its own
   identity, is listed, searched and created as a top-level record.
 - **Helper/bridge node**: a shape without one. It exists only inline in its
   parent (for example an agent-role node binding a person to a role), and the
@@ -53,6 +54,12 @@ The role of each shape is derived from the schema, never from its name:
 
 See [architecture.md](architecture.md#helperbridge-shape-classification) for how
 this drives the UI.
+
+**Inherited fields.** A `sh:node` on the NodeShape itself names a shape whose
+fields this shape also has, followed transitively, parent fields first. A
+`sh:node` inside a property shape names the linked record's form and adds no
+field. A cycle of shape-level `sh:node` stops the schema from loading. The
+target class and the shape's own `sh:class` are never inherited.
 
 ---
 
@@ -86,9 +93,9 @@ constraints, checked in this order:
 
 Other conventions:
 
-- **Type choice.** A shape-level `sh:or` whose branches are each one
-  `sh:class` becomes a type selector on the form (for example person or
-  organization).
+- **Type choice.** A shape-level `sh:xone` or `sh:or` whose branches are each
+  one `sh:class` becomes a required type selector on the form (for example
+  person or organization). The chosen class is written beside the target class.
 - **Language tags.** The tag is kept through JSON-LD and RDF export, and
   `sh:uniqueLang true` is enforced per language.
 - **Date precision.** A year-only or year-month value is stored as entered,
@@ -185,6 +192,6 @@ The rfdb schema, at the release recorded in
 | `skos:` | Preferred and alternate labels. |
 
 Its modelling decisions and their rationale are in upstream's
-[data-model.md](https://github.com/VIASystemsLab/rfdb-schema/blob/v2.2.2/docs/data-model.md),
+[data-model.md](https://github.com/VIASystemsLab/rfdb-schema/blob/v3.0.0/docs/data-model.md),
 and its external identifiers (VIAF, RISM) in
-[external-identifiers.md](https://github.com/VIASystemsLab/rfdb-schema/blob/v2.2.2/docs/external-identifiers.md).
+[external-identifiers.md](https://github.com/VIASystemsLab/rfdb-schema/blob/v3.0.0/docs/external-identifiers.md).

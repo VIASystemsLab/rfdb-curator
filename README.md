@@ -148,7 +148,8 @@ LRMoo hierarchy: a **Musical Work** is the abstract work; an **Expression** is a
 
 The current schema includes these primary record types:
 
-- `rfdbs:MusicalWorkShape`: musical work, targeting `mm:MusicEntity`, constrained as `lrmoo:F1_Work`
+- `rfdbs:WorkShape`: any work, musical or not (such as the play a libretto is based on), targeting `lrmoo:F1_Work`
+- `rfdbs:MusicalWorkShape`: musical work, targeting `mm:MusicEntity`, constrained as `lrmoo:F1_Work`, with the fields of `rfdbs:WorkShape`
 - `rfdbs:ExpressionShape`: expression, targeting `lrmoo:F2_Expression`
 - `rfdbs:ManifestationShape`: manifestation, targeting `lrmoo:F3_Manifestation`
 - `rfdbs:SourceShape`: source/item, targeting `source:Source` and `lrmoo:F5_Item`
@@ -156,21 +157,21 @@ The current schema includes these primary record types:
 - `rfdbs:PersonShape`: person, targeting `core:Person`
 - `rfdbs:RoleShape`: role, targeting `core:Role`
 - `rfdbs:AgentRoleShape`: agent-role assignment, targeting `core:AgentRole`
-- `rfdbs:PlaceShape`: place, targeting `core:Place`
-- `rfdbs:SubjectShape`: subject, targeting `cidoc:E89_Propositional_Object`
+- `rfdbs:PlaceShape`: place, targeting `core:Place`, with exactly one level (city, physical site, …)
+- `rfdbs:SubjectShape`: subject heading, targeting `source:Subject`
 - `rfdbs:SourceTypeShape`: source type, targeting `core:Type`
 - `rfdbs:HoldingOrganizationShape`: holding organization, targeting `core:Organization`
-- `rfdbs:ContributorShape`: donor/contributor record for digital-copy provenance
+- `rfdbs:DonorShape`: donor of a digital copy, targeting `foaf:Agent`, a person or an organization
 - `rfdbs:PerformanceShape`: staged performance, targeting `lrmoo:F31_Performance`
 - `rfdbs:LanguageShape`: controlled-vocabulary language record, targeting `dcterms:LinguisticSystem` (seeded from Glottolog, see [Data Seeding](docs/deployment.md#data-seeding))
 
 ### Form Generation
 
-Each `sh:NodeShape` becomes a form type and each `sh:property` becomes a form field. The generator derives required fields from `sh:minCount`, cardinality from `sh:maxCount`, datatypes from `sh:datatype`, IRI-valued fields from `sh:nodeKind`, linked target classes from `sh:class`, nested forms from `sh:node`, alternatives from `sh:or`, fixed values from `sh:hasValue`, help text from `sh:description`, and closed-shape behavior from `sh:closed`.
+Each `sh:NodeShape` becomes a form type and each `sh:property` becomes a form field. The generator derives required fields from `sh:minCount`, cardinality from `sh:maxCount`, datatypes from `sh:datatype`, IRI-valued fields from `sh:nodeKind`, linked target classes from `sh:class`, nested forms from `sh:node`, alternatives from `sh:or`, inherited fields from a shape-level `sh:node`, fixed values from `sh:hasValue`, help text from `sh:description`, and closed-shape behavior from `sh:closed`.
 
-Shapes with a `sh:property` on `rdfs:label` are treated as standalone entities; shapes without one are helper/bridge nodes rendered inline when referenced by a parent (e.g. `rfdbs:AgentRoleShape`). Shapes whose shape-level `sh:or` branches into multiple `sh:class` alternatives (e.g. `rfdbs:ContributorShape`, `foaf:Person` or `foaf:Organization`) surface a type-selection dropdown at creation time.
+Shapes with a `sh:property` on `rdfs:label`, their own or inherited, are treated as standalone entities; shapes without one are helper/bridge nodes rendered inline when referenced by a parent (e.g. `rfdbs:AgentRoleShape`). Shapes whose shape-level `sh:xone` or `sh:or` branches into multiple `sh:class` alternatives (e.g. `rfdbs:DonorShape`, `foaf:Person` or `foaf:Organization`) surface a required type selector.
 
-> What the application requires of any schema (entity and helper shapes, the constraints the editor understands, identifiers, uploads) is in [docs/data-model.md](docs/data-model.md). The rfdb model's own decisions and rationale are in upstream's [data-model.md](https://github.com/VIASystemsLab/rfdb-schema/blob/v2.2.2/docs/data-model.md). Per-shape fields and cardinalities live in the schema itself (`schema/rfdb_schema.ttl`, or `GET /api/v1/dataexplorer/shapes`). The schema-driven extraction and validation pipeline is described in [docs/architecture.md](docs/architecture.md).
+> What the application requires of any schema (entity and helper shapes, the constraints the editor understands, identifiers, uploads) is in [docs/data-model.md](docs/data-model.md). The rfdb model's own decisions and rationale are in upstream's [data-model.md](https://github.com/VIASystemsLab/rfdb-schema/blob/v3.0.0/docs/data-model.md). Per-shape fields and cardinalities live in the schema itself (`schema/rfdb_schema.ttl`, or `GET /api/v1/dataexplorer/shapes`). The schema-driven extraction and validation pipeline is described in [docs/architecture.md](docs/architecture.md).
 
 ---
 
