@@ -121,7 +121,8 @@ This also keeps the dependencies small.
 
 ## The schema is copied, not edited
 
-`schema/rfdb_schema.ttl`, `data/rfdb_vocab.ttl` and `data/rfdb_data.ttl` are copies of a
+`schema/rfdb_schema.ttl`, `schema/rfdb_schema_no_recursion.ttl`, `data/rfdb_vocab.ttl` and
+`data/rfdb_data.ttl` are copies of a
 tagged release of the upstream schema repository, recorded in
 `schema/README.md`. They change only by deliberately copying a newer release
 with the procedure there, never in passing as part of other work. A model
@@ -130,7 +131,7 @@ change is made upstream. If a task seems to need one, stop and say so.
 Two checks, when asked or before relying on the copy:
 
 - **Does the copy match the recorded release?** Offline: `git hash-object`
-  on each of the three files must print the blob id in `schema/README.md`, and
+  on each of the four files must print the blob id in `schema/README.md`, and
   `owl:versionInfo` in `schema/rfdb_schema.ttl` must equal the recorded release.
   Confirming the recorded ids against upstream (`git ls-tree <tag> <path>` in a
   clone) needs the network, so ask first.
