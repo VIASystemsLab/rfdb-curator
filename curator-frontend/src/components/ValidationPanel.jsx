@@ -50,10 +50,20 @@ export default function ValidationPanel({ validation, record, onNavigate, dataBa
       setEntity(null)
       return
     }
+    // Ignore a response for a record that is no longer shown, so a slow
+    // earlier fetch cannot overwrite the current one.
+    let ignore = false
     apiClient
       .getEntity(record.id)
-      .then(setEntity)
-      .catch(() => setEntity(null))
+      .then((res) => {
+        if (!ignore) setEntity(res)
+      })
+      .catch(() => {
+        if (!ignore) setEntity(null)
+      })
+    return () => {
+      ignore = true
+    }
   }, [record])
 
   // Render a summary using the same visual style as the triples view

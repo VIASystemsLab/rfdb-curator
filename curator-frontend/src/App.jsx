@@ -9,7 +9,7 @@
  *   - `activeView`        -- `'form'` | `'records'` -- which tab is visible in the middle panel
  *   - `selectedRecord`    -- the summary record (id, label) picked in the list; shown in the inspector
  *   - `loadedRecord`      -- the full entity fetched for `selectedRecord`; ShapeForm's record prop
- *   - `recordLoading`     -- true while that fetch is in flight
+ *   - `recordLoading`     -- derived: a record is selected and the loaded one is not it yet
  *   - `validation`        -- the SHACL report returned after a form save
  *   - `shapeCounts`       -- {shapeId: count} map for the sidebar count pills
  *   - `recordsRefreshKey` -- increment to force ShapeRecordList + counts to re-fetch
@@ -17,9 +17,9 @@
  * Edit flow:
  *   1. User clicks pencil (edit) button in records list.
  *   2. setSelectedRecord(record) and setActiveView('form') are called.
- *   3. useEffect triggers on selectedRecord, sets recordLoading=true, fetches entity data.
+ *   3. useEffect triggers on selectedRecord and fetches entity data.
  *   4. While loading, show 'Loading record…' in the form panel.
- *   5. When loaded, setLoadedRecord(data), set recordLoading=false, render ShapeForm with loadedRecord.
+ *   5. When loaded, setLoadedRecord(data), and ShapeForm renders with loadedRecord.
  *
  * --- IMPORTANT: CREATE vs UPDATE ---
  * - When editing, App fetches the full entity and passes it as the record prop to ShapeForm.
@@ -86,7 +86,6 @@ export default function App() {
   const [loadingShapes, setLoadingShapes] = useState(true)
   const [recordsRefreshKey, setRecordsRefreshKey] = useState(0) // bump to re-fetch list
   const [activeView, setActiveView] = useState('form') // 'form' | 'records'
-  const [recordLoading, setRecordLoading] = useState(false) // true while fetching entity data for editing
   const [recordError, setRecordError] = useState(null) // {id, message} of a failed fetch, shown instead of the form
   const [recordAttempt, setRecordAttempt] = useState(0) // bumped by Retry to fetch the same record again
   const [guideOpen, setGuideOpen] = useState(false) // first-time curator welcome guide (WEMI overlay)
@@ -288,25 +287,21 @@ export default function App() {
     setRecordError(null)
     if (!selectedRecord) {
       setLoadedRecord(null)
-      setRecordLoading(false)
       return
     }
     // Ignore a response for a record that is no longer selected, so a slow or
     // failed earlier fetch cannot overwrite the current one or its error.
     let ignore = false
-    setRecordLoading(true)
     apiClient
       .getEntity(selectedRecord.id)
       .then((res) => {
         if (ignore) return
         setLoadedRecord(res)
-        setRecordLoading(false)
       })
       .catch((error) => {
         if (ignore) return
         setLoadedRecord(null)
         setRecordError({ id: selectedRecord.id, message: getLoadErrorMessage('the record', error) })
-        setRecordLoading(false)
       })
     return () => {
       ignore = true
@@ -316,6 +311,11 @@ export default function App() {
   // Keyed by record so a previous record's error never shows for the one just picked.
   const recordErrorMessage =
     selectedRecord && recordError?.id === selectedRecord.id ? recordError.message : null
+  // Derived, not stored: loading means a record is selected and the loaded one is not it
+  // yet. A stored flag is still false on the first render after Edit, which let the form
+  // show the previous record for a moment.
+  const recordLoading =
+    Boolean(selectedRecord) && loadedRecord?.id !== selectedRecord.id && !recordErrorMessage
 
   // Helper-bridge shapes (no rdfs:label — e.g. AgentRole, DigitalCopy) are set
   // aside at the bottom of the nav and are browse-only; everything else is a
@@ -453,10 +453,6 @@ export default function App() {
                       </button>
                     </div>
                   )}
-                  {/*
-                    This guard has a known gap: on the first render after onEdit,
-                    recordLoading is still false, so ShapeForm briefly renders with the previous loadedRecord.
-                  */}
                   {(!selectedRecord || (!recordLoading && !recordErrorMessage)) && (
                     <ShapeForm
                       shape={activeShape}
