@@ -469,7 +469,7 @@ failure part-way does not leave a record half-written.
 Nested shapes fall into two roles, and the editor treats them differently:
 
 - **Standalone entity** — a reusable entity with independent meaning and lifecycle
-  (Person, Role, Place, Holding Organization).
+  (Work, Musical Work, Person, Role, Place, Subject, Holding Organization).
 - **Helper bridge** — a structural node that is mainly meaningful in relation to another
   entity (`AgentRole`).
 
