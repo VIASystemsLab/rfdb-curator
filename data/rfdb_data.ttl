@@ -90,9 +90,10 @@ rfdb:Place_P2 a core:Place, core:City ;
     geo:lat 45.466944444444 ;
     geo:long 9.19 .
 
-rfdb:Cantante a core:Role ;
+rfdb:Cantante a core:Role, skos:Concept ;
     rdfs:label "Cantante"@it ;
-    skos:altLabel "Singer"@en .
+    skos:altLabel "Singer"@en ;
+    skos:inScheme rfdb:RoleTypeScheme .
 
 rfdb:HO_1 a core:Organization ;
     rdfs:label "Russian National Library"@en ;
@@ -104,9 +105,6 @@ rfdb:HO_2 a core:Organization ;
     rdfs:label "Biblioteca Nazionale Braidense"@it ;
     core:hasPlace rfdb:Place_P2 ;
     skos:altLabel "I-Mb"@en .
-
-rfdb:Libretto a core:Type ;
-    rdfs:label "Libretto"@en .
 
 rfdb:Person_2 a core:Person ;
     rdfs:label "Prata, Francesco"@en .

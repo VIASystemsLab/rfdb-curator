@@ -74,6 +74,9 @@ The resolution runs in priority order:
   ``lang-string-list`` lang-string + maxCount absent or > 1  (post-processing step)
   ``file-list``       sh:node whose shape targets schema:DigitalDocument
                       (post-processing step)
+  ``fixed``           sh:hasValue: a value the record always carries, shown
+                      read-only and written on every save (post-processing
+                      step; the value is the descriptor's ``fixedValue``)
 
 The ``lang-string-list`` and ``file-list`` overrides are applied as post-processing
 steps in ``_extract_property()`` after the base type is resolved, so
@@ -105,6 +108,9 @@ from rdflib.namespace import OWL, RDF, RDFS, SH, XSD
 
 from rfdb_core.prefixes import declared_prefixes
 from rfdb_core.vocab import SCHEMA_DIGITAL_DOCUMENT as _SCHEMA_DIGITAL_DOCUMENT
+
+# SHACL's non-validating properties: annotations, not constraints.
+_SH_ANNOTATIONS = frozenset({SH.name, SH.description, SH.order, SH.group, SH.message})
 
 
 def _english_first(literals: list[Literal]) -> Literal | None:
@@ -315,10 +321,14 @@ class SchemaExtractor:
         """Return concrete-type choices from a shape-level sh:xone or sh:or of classes.
 
         ``sh:xone`` is read first, then ``sh:or``. Only matches when every branch
-        of the list is exactly one sh:class constraint (no other constraint
-        components). Returns an empty list for shapes without this pattern, or
-        for property-level sh:or (e.g. datatype alternation), which this never
-        inspects.
+        states exactly one sh:class and no other constraint; annotations on a
+        branch (``rdfs:label``, the non-validating ``sh:name`` and the like) do
+        not change what it is. Returns an empty list for shapes without this
+        pattern, or for property-level sh:or (e.g. datatype alternation), which
+        this never inspects.
+
+        Each option's label is the branch's ``rdfs:label``, English first, else
+        the class's prefixed name (``core:City``).
         """
         g = self.graph
         list_head = g.value(shape_uri, SH.xone) or g.value(shape_uri, SH["or"])
@@ -327,14 +337,21 @@ class SchemaExtractor:
 
         options: list[dict[str, str]] = []
         for branch in Collection(g, list_head):
-            branch_triples = list(g.predicate_objects(branch))
-            classes = [o for p, o in branch_triples if p == SH["class"]]
-            if len(branch_triples) != 1 or len(classes) != 1:
+            classes = list(g.objects(branch, SH["class"]))
+            constraints = [
+                p
+                for p in g.predicates(branch)
+                if str(p).startswith(str(SH)) and p != SH["class"] and p not in _SH_ANNOTATIONS
+            ]
+            if len(classes) != 1 or constraints:
                 return []
             curie = _curie(classes[0], self._namespaces)
             if curie is None:
                 return []
-            options.append({"value": curie, "label": curie.split(":")[-1]})
+            label = _english_first(
+                [o for o in g.objects(branch, RDFS.label) if isinstance(o, Literal)]
+            )
+            options.append({"value": curie, "label": str(label) if label else curie})
         return options
 
     def _extract_property(self, prop_node: BNode | URIRef) -> dict[str, Any] | None:
@@ -372,6 +389,7 @@ class SchemaExtractor:
         klass = g.value(prop_node, SH["class"])
         node = g.value(prop_node, SH.node)
         pattern = g.value(prop_node, SH.pattern)
+        has_value = g.value(prop_node, SH.hasValue)
 
         # Collect sh:in enumeration values
         in_values: list[str] = []
@@ -416,6 +434,13 @@ class SchemaExtractor:
         ):
             field_type = "file-list"
 
+        # Step 4: a property with sh:hasValue is a fixed value the record always
+        # carries (e.g. skos:inScheme of a concept scheme): the form shows it
+        # read-only and writes it on every save, never as user input.
+        fixed_value = self._fixed_value(has_value)
+        if fixed_value is not None:
+            field_type = "fixed"
+
         datatype_uris = [str(datatype)] if datatype else []
         datatype_uris.extend(str(dt) for dt in datatype_options)
         has_lang_string = str(RDF.langString) in datatype_uris
@@ -447,7 +472,25 @@ class SchemaExtractor:
             "maxCount": int(max_count) if max_count is not None else None,  # None means unbounded
             "pattern": str(pattern) if pattern else None,
             "in": in_values,
+            "fixedValue": fixed_value,
         }
+
+    def _fixed_value(self, value: URIRef | BNode | Literal | None) -> dict[str, str] | None:
+        """The JSON-LD value of an ``sh:hasValue``, or None without one.
+
+        An IRI becomes ``{"@id": curie}``; a literal ``{"@value": …}`` with its
+        ``@language`` or ``@type``. A blank node cannot be a fixed value.
+        """
+        if isinstance(value, URIRef):
+            return {"@id": _curie(value, self._namespaces) or str(value)}
+        if isinstance(value, Literal):
+            fixed = {"@value": str(value)}
+            if value.language:
+                fixed["@language"] = value.language
+            elif value.datatype and value.datatype != XSD.string:
+                fixed["@type"] = _curie(value.datatype, self._namespaces) or str(value.datatype)
+            return fixed
+        return None
 
     def _preferred_label(self, shape_uri: URIRef) -> Literal | None:
         """Return the best available label for a shape, preferring English.

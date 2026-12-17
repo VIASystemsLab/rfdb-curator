@@ -49,8 +49,8 @@
 # is the ontology IRI followed by that version.
 rfdbs:
   a owl:Ontology ;
-  owl:versionInfo "3.0.0" ;
-  owl:versionIRI <https://rosfeatr.eu/rdf/schema/3.0.0> ;
+  owl:versionInfo "3.1.0" ;
+  owl:versionIRI <https://rosfeatr.eu/rdf/schema/3.1.0> ;
   sh:declare
     [ sh:prefix "cidoc" ; sh:namespace "http://www.cidoc-crm.org/cidoc-crm/"^^xsd:anyURI ] ,
     [ sh:prefix "core" ; sh:namespace "https://w3id.org/polifonia/ontology/core/"^^xsd:anyURI ] ,
@@ -101,15 +101,16 @@ rfdbs:PlaceShape
   # Core classes below, e.g. `a core:Place, core:City`; a venue is a
   # core:PhysicalSite. core:Place stays explicit because the form picker
   # matches the class exactly. None of the levels is a subclass of another,
-  # so RDFS inference never adds a second one.
+  # so RDFS inference never adds a second one. Each branch carries the
+  # label a form shows for that choice.
   sh:xone (
-    [ sh:class core:Country ]
-    [ sh:class core:Region ]
-    [ sh:class core:Province ]
-    [ sh:class core:City ]
-    [ sh:class core:District ]
-    [ sh:class core:Street ]
-    [ sh:class core:PhysicalSite ]
+    [ sh:class core:Country ; rdfs:label "Country"@en, "Stato"@it ]
+    [ sh:class core:Region ; rdfs:label "Region"@en, "Regione"@it ]
+    [ sh:class core:Province ; rdfs:label "Province"@en, "Provincia"@it ]
+    [ sh:class core:City ; rdfs:label "City"@en, "Città"@it ]
+    [ sh:class core:District ; rdfs:label "District"@en, "Quartiere"@it ]
+    [ sh:class core:Street ; rdfs:label "Street"@en, "Via"@it ]
+    [ sh:class core:PhysicalSite ; rdfs:label "Building or site"@en, "Edificio o sito"@it ]
   ) ;
   sh:property [
     sh:path rdfs:label ;
@@ -176,6 +177,7 @@ rfdbs:PlaceShape
 rfdbs:SubjectShape
   a sh:NodeShape ;
   sh:targetClass source:Subject ;
+  sh:class skos:Concept ;
   rdfs:label "Subject"@en, "Soggetto"@it ;
   sh:description "A subject heading: what a work is about, such as a story, a theme, a character, a historical event or a real person. A concept typed source:Subject and skos:Concept, in rfdb:SubjectScheme."@en ;
   sh:property [
@@ -194,6 +196,12 @@ rfdbs:SubjectShape
     sh:name "Alternative names"@en, "Nomi alternativi"@it ;
     sh:datatype rdf:langString ;
     sh:description "Alternate names for the subject" ;
+  ] ;
+  sh:property [
+    sh:path skos:inScheme ;
+    sh:name "Vocabulary"@en, "Vocabolario"@it ;
+    sh:hasValue rfdb:SubjectScheme ;
+    sh:description "The concept scheme of subject headings; every subject is in it" ;
   ] .
 
 # ================================
@@ -202,8 +210,9 @@ rfdbs:SubjectShape
 rfdbs:SourceTypeShape
   a sh:NodeShape ;
   sh:targetClass core:Type ;
+  sh:class skos:Concept ;
   rdfs:label "Source Type"@en, "Tipo di fonte"@it ;
-  sh:description "A categorization of source documents, such as 'Libretto a stampa' (printed libretto) or 'Score' (musical score)."@en ;
+  sh:description "A categorization of source documents, such as 'Libretto a stampa' (printed libretto) or 'Score' (musical score). A concept typed core:Type and skos:Concept, in rfdb:DocumentTypeScheme."@en ;
   sh:property [
     sh:path rdfs:label ;
     sh:name "Name"@en, "Nome"@it ;
@@ -227,6 +236,12 @@ rfdbs:SourceTypeShape
     sh:maxCount 1 ;
     sh:datatype xsd:string ;
     sh:description "Optional description of the type" ;
+  ] ;
+  sh:property [
+    sh:path skos:inScheme ;
+    sh:name "Vocabulary"@en, "Vocabolario"@it ;
+    sh:hasValue rfdb:DocumentTypeScheme ;
+    sh:description "The concept scheme of document types; every source type is in it" ;
   ] .
 
 # ================================
@@ -739,8 +754,9 @@ rfdbs:PersonShape
 rfdbs:RoleShape
   a sh:NodeShape ;
   sh:targetClass core:Role ;
+  sh:class skos:Concept ;
   rdfs:label "Role"@en, "Ruolo"@it ;
-  sh:description "A role or function that a person may play in relation to a work, such as composer, librettist, translator, arranger, etc."@en ;
+  sh:description "A role or function that a person may play in relation to a work, such as composer, librettist, translator, arranger, etc. A concept typed core:Role and skos:Concept, in rfdb:RoleTypeScheme."@en ;
   sh:property [
     sh:path rdfs:label ;
     sh:name "Name"@en, "Nome"@it ;
@@ -757,6 +773,12 @@ rfdbs:RoleShape
     sh:name "Alternative names"@en, "Nomi alternativi"@it ;
     sh:datatype rdf:langString ;
     sh:description "Alternate names for the role (e.g., translations)" ;
+  ] ;
+  sh:property [
+    sh:path skos:inScheme ;
+    sh:name "Vocabulary"@en, "Vocabolario"@it ;
+    sh:hasValue rfdb:RoleTypeScheme ;
+    sh:description "The concept scheme of roles; every role is in it" ;
   ] .
 
 # ================================
@@ -905,8 +927,8 @@ rdfs:label "Donor"@en, "Donatore"@it ;
 sh:targetClass foaf:Agent ;
 sh:description "A person or institution that donated or provided the digital copy of a source, linked from the source with dcterms:contributor. Kept structurally separate from core:Person and core:Organization." ;
 sh:xone (
-  [ sh:class foaf:Person ]
-  [ sh:class foaf:Organization ]
+  [ sh:class foaf:Person ; rdfs:label "Person"@en, "Persona"@it ]
+  [ sh:class foaf:Organization ; rdfs:label "Organization"@en, "Organizzazione"@it ]
 ) ;
 sh:property [
     sh:path rdfs:label ;

@@ -299,6 +299,10 @@ SOURCE_TYPES = [
     "http://iflastandards.info/ns/lrm/lrmoo/F5_Item",
 ]
 CORE_TYPE = "https://w3id.org/polifonia/ontology/core/Type"
+SKOS_CONCEPT = "http://www.w3.org/2004/02/skos/core#Concept"
+SKOS_IN_SCHEME = "http://www.w3.org/2004/02/skos/core#inScheme"
+# Concept schemes are fixed by the schema (sh:hasValue), whatever the stack's DATA_BASE_URI.
+RFDB_VOCAB = "https://rosfeatr.eu/rdf/data/"
 CORE_ORGANIZATION = "https://w3id.org/polifonia/ontology/core/Organization"
 CORE_PLACE = "https://w3id.org/polifonia/ontology/core/Place"
 CORE_CITY = "https://w3id.org/polifonia/ontology/core/City"
@@ -367,9 +371,18 @@ def _work_data(label: str, *cards: dict) -> dict:
     return data
 
 
+def _concept(klass: str, scheme: str, label: str) -> dict:
+    """A SKOS concept record (role, source type): its class, skos:Concept and its scheme."""
+    return {
+        "@type": [klass, SKOS_CONCEPT],
+        SKOS_IN_SCHEME: {"@id": RFDB_VOCAB + scheme},
+        RDFS_LABEL: _label(label),
+    }
+
+
 def _person_and_role(prefix: str) -> tuple[str, str]:
     person = _create("PersonShape", {"@type": CORE_PERSON, RDFS_LABEL: _label(f"{prefix} Person")})
-    role = _create("RoleShape", {"@type": CORE_ROLE, RDFS_LABEL: _label(f"{prefix} Role")})
+    role = _create("RoleShape", _concept(CORE_ROLE, "RoleTypeScheme", f"{prefix} Role"))
     return person, role
 
 
@@ -398,7 +411,7 @@ def _manifestation_data(label: str, expression_id: str) -> dict:
 
 def _source_data(prefix: str, manifestation_id: str) -> dict:
     """A Source with publication metadata, citing a new type, owner and place."""
-    source_type = _create("SourceTypeShape", {"@type": CORE_TYPE, RDFS_LABEL: _label("Libretto")})
+    source_type = _create("SourceTypeShape", _concept(CORE_TYPE, "DocumentTypeScheme", "Libretto"))
     place = _create(
         "PlaceShape", {"@type": [CORE_PLACE, CORE_CITY], RDFS_LABEL: _label(f"{prefix} City")}
     )

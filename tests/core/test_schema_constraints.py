@@ -174,3 +174,35 @@ def test_type_options_only_on_donor_and_place() -> None:
         "https://rosfeatr.eu/rdf/schema/DonorShape",
         "https://rosfeatr.eu/rdf/schema/PlaceShape",
     ]
+
+
+def test_place_offers_seven_labelled_levels() -> None:
+    """PlaceShape's sh:xone offers its seven levels, each labelled from its branch."""
+    shape = SchemaExtractor(str(SCHEMA_PATH)).get_shape("https://rosfeatr.eu/rdf/schema/PlaceShape")
+    options = shape["typeOptions"]
+    assert len(options) == 7
+    assert {"value": "core:City", "label": "City"} in options
+    assert all(o["label"] != o["value"] for o in options), "every level has a branch label"
+
+
+@pytest.mark.parametrize(
+    ("shape_name", "scheme"),
+    [
+        ("SubjectShape", "rfdb:SubjectScheme"),
+        ("RoleShape", "rfdb:RoleTypeScheme"),
+        ("SourceTypeShape", "rfdb:DocumentTypeScheme"),
+    ],
+)
+def test_concept_shapes_state_concept_and_fixed_scheme(shape_name: str, scheme: str) -> None:
+    """Subject, Role and Source Type carry skos:Concept and a fixed skos:inScheme.
+
+    The form writes both from the shape alone: skos:Concept as an additional type,
+    the scheme as a read-only fixed value.
+    """
+    shape = SchemaExtractor(str(SCHEMA_PATH)).get_shape(
+        f"https://rosfeatr.eu/rdf/schema/{shape_name}"
+    )
+    assert "skos:Concept" in shape["additionalTypes"]
+    in_scheme = next(p for p in shape["properties"] if p["path"] == "skos:inScheme")
+    assert in_scheme["type"] == "fixed"
+    assert in_scheme["fixedValue"] == {"@id": scheme}

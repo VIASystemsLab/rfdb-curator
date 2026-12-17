@@ -90,12 +90,15 @@ constraints, checked in this order:
 | `sh:node` whose shape targets `schema:DigitalDocument` | file upload (see below) |
 | `sh:class`, or `sh:node` pointing at a standalone shape | search over existing records |
 | `sh:nodeKind sh:IRI` without a class | IRI input |
+| `sh:hasValue` | fixed value: shown read-only and written on every save |
 
 Other conventions:
 
 - **Type choice.** A shape-level `sh:xone` or `sh:or` whose branches are each
   one `sh:class` becomes a required type selector on the form (for example
   person or organization). The chosen class is written beside the target class.
+  Annotations on a branch do not count; its `rdfs:label` is the option's label
+  (English for now), else the class's prefixed name.
 - **Language tags.** The tag is kept through JSON-LD and RDF export, and
   `sh:uniqueLang true` is enforced per language.
 - **Date precision.** A year-only or year-month value is stored as entered,
