@@ -19,7 +19,8 @@ on it; where an open task builds on something already shipped, that context is n
   bindings. New views are then added by writing a query + template, not new frontend code.
   Open questions:
   - which entity types can be the starting point, and one template per type or a shared one;
-  - which relations count as "sub-edition" (e.g. `lrmoo:R4_embodies`, `R76_is_derivative_of`) —
+  - which relations count as "sub-edition" (e.g. `lrmoo:R4_embodies`, `R76_is_derivative_of`, and
+    since schema 3.0.0 `lrmoo:R2_is_derivative_of` and `lrmoo:R68_is_inspired_by` between Works) —
     encoded in the queries, so changeable without code;
   - template format and where templates live (files in the repo vs. RDF in the schema graph);
   - safety: only parameterised, read-only queries (SELECT/CONSTRUCT) with the IRI bound, never
@@ -27,8 +28,8 @@ on it; where an open task builds on something already shipped, that context is n
   - layout: tree vs. timeline; whether it lives in the graph explorer or in the curator.
 - [ ] Auto-refresh entity lists (e.g. "has place" relations) when backend data changes behind the scenes.
 - [ ] Records pagination with a default page size of 20 (frontend side; pairs with cursor-based SPARQL pagination under [Backend](#backend)).
-- [ ] Real-time validation — debounced SHACL checking on blur/change via `POST /api/v1/curator/validate`.
-- [ ] UI language switch (English / Italian). The schema names shapes and fields in both languages (`sh:name`), and vocabulary concepts carry an Italian `rdfs:label` with an English `skos:altLabel`, but the backend picks English for every label (`_english_first` in [schema_extractor.py](rfdb-core/rfdb_core/schema_extractor.py), `preferred_label` in [graph.py](dataexplorer-backend/api/graph.py)). Let the user pick the language in each UI, defaulting to the browser's: the shapes and entity endpoints return every language (or take a `lang` parameter), and the frontends choose. Cover shape and field names, controlled-vocabulary labels, and entity labels.
+- [ ] Real-time validation — debounced SHACL checking on blur/change via `POST /api/v1/curator/validate`. The route exists; the editor does not call it yet.
+- [ ] UI language switch (English / Italian). The schema names shapes and fields in both languages (`sh:name`), and vocabulary concepts carry an Italian `rdfs:label` with an English `skos:altLabel`, but the backend picks English for every label (`_english_first` in [schema_extractor.py](rfdb-core/rfdb_core/schema_extractor.py), `preferred_label` in [graph.py](dataexplorer-backend/api/graph.py)). Let the user pick the language in each UI, defaulting to the browser's: the shapes and entity endpoints return every language (or take a `lang` parameter), and the frontends choose. Cover shape and field names, controlled-vocabulary labels, entity labels, and the options of a type choice (a shape-level `sh:xone`/`sh:or` of classes), which today show the class's local name until the schema labels them.
 - [ ] **Editor: stale and racing requests.** Three fetches can show the wrong data:
   - the record list's search (`ShapeRecordList.jsx`) fires on every keystroke, has no stale
     guard, so an older answer can land last, and only logs errors to the console;
@@ -47,6 +48,12 @@ on it; where an open task builds on something already shipped, that context is n
   - [ ] Prefixes: per-entry `source` attribution (`schema` / `jsonld-context` / `runtime`); explicit prefix-drift warnings when mappings differ across schema, JSON-LD context, and runtime; copy Turtle prefix declaration / copy namespace IRI; search by prefix or namespace substring.
   - [ ] Phase 2 — operational guardrails: store health indicators, metadata freshness timestamp, schema/context mismatch diagnostics, actionable hints.
   - [ ] Phase 3 (optional, gated) — advanced operations: graph snapshot export, non-destructive graph diagnostics, controlled operational utilities. Keep the panel read-only in the baseline deployment; do not add delete/clear actions unless separately designed and approved.
+- [ ] **Analyze and solve the Vite chunk-size warning.** `npm run build` warns that a chunk is
+  larger than 500 kB after minification in both frontends: `curator-frontend` ships one
+  1,336 kB JS chunk (383 kB gzip), `graphexplorer-frontend` one 2,112 kB chunk (651 kB gzip).
+  Find what fills each chunk, then split it (dynamic `import()` for heavy views,
+  `build.rollupOptions.output.manualChunks` for large dependencies) rather than raising
+  `build.chunkSizeWarningLimit`.
 
 ---
 
@@ -69,8 +76,8 @@ on it; where an open task builds on something already shipped, that context is n
 
 - [ ] **REQUIRES BRAINSTORM + USER APPROVAL — separate the reference data from the records.**
   Today one Oxigraph store, on one volume, holds both the data that rarely changes (the
-  schema, the controlled vocabulary, Glottolog and any other external vocabulary such as
-  LRMoo) and the records curators edit. So wiping the records means wiping everything and
+  schema, the controlled vocabulary, Glottolog, and any external ontology loaded later such as
+  LRMoo: none is loaded today, and SHACL validation runs RDFS inference without them) and the records curators edit. So wiping the records means wiping everything and
   reloading it all: after a live-suite run, a reset (`RESET_DATA_ON_STARTUP` erases every
   graph) or a fresh install, the reseed takes over 90 s. Goal: the reference data is loaded
   once and kept, the records can be wiped on their own, and a schema change replaces only
@@ -97,6 +104,25 @@ on it; where an open task builds on something already shipped, that context is n
 Changes that touch only the SHACL shapes or the RDF model are tracked in the
 schema repository, where this repository's `schema/rfdb_schema.ttl` comes from. Items here need work
 in this repository too.
+
+- [ ] **Finish the move to rfdb-schema 3.0.0.** The shapes, vocabulary and example data are at
+  `v3.0.0` (see [schema/README.md](schema/README.md)); forms inherit fields through a shape-level
+  `sh:node` and offer `sh:xone` type choices. Open, each waiting on the schema repository:
+  - validate against the derived `schema/schema_no_recursion.ttl`: its `v3.0.0` copy uses other
+    prefix names (`geo1:`, `schema1:`) and fails the prefix check, so it is copied once a fix is
+    released; then compare the validation tests' results with both files;
+  - subjects created in the form: the shape asks only for `source:Subject`, while the model
+    expects `skos:Concept` in `rfdb:SubjectScheme` too (roles and document types likewise);
+    waiting for the schema to state this in the shapes;
+  - labels for type-choice options (see the UI language switch).
+- [ ] **Migrate the deployed data to the 3.0.0 model.** The deployed store drifted from the model
+  long before 3.0.0, so start by exporting it and validating it against 3.0.0 to size the job.
+  Known gaps: places need exactly one level (`core:City`, `core:PhysicalSite` for venues, …);
+  subjects typed `cidoc:E89_Propositional_Object` become `source:Subject`, `skos:Concept` in
+  `rfdb:SubjectScheme`; donors need `foaf:Agent` plus exactly one of Person/Organization; works
+  linked from an Expression or Performance need both `lrmoo:F1_Work` and `mm:MusicEntity`; every
+  `lrmoo:F1_Work` needs exactly one title; Agent Roles carry only declared properties. Back up
+  first and count each change with a `SELECT` before writing.
 
 - [ ] Complete the shape-role policy for nested shapes and helper records (see [architecture.md](docs/architecture.md#shape-role-policy)).
 - [ ] Check bridge-node removal and the rollback of a failed write against Oxigraph. `tests/curator/test_agent_role_nested.py` covers them on an rdflib-backed store double; the live suite covers adding, editing in place and deleting, not these two.
@@ -140,7 +166,7 @@ in this repository too.
   scheduler? on-demand CLI? both?); where snapshots land (local volume vs. a dedicated Garage
   bucket); whether it doubles as the backup/restore path; and a matching import/restore counterpart.
 - [ ] Audit trail / change history.
-- [ ] Pre-flight check: validate the SHACL shapes for consistency before the server starts, rejecting unsupported features/paradigms (e.g. shapes without a `targetClass`).
+- [ ] Pre-flight check: validate the SHACL shapes for consistency before the server starts, rejecting unsupported features/paradigms (e.g. shapes without a `targetClass`). Already rejected at load: conflicting `sh:declare` prefixes, more than one `owl:versionInfo`, and a cycle of shape-level `sh:node`.
 
 ### Platform & future
 
@@ -237,9 +263,9 @@ in this repository too.
   `docs/` (seven files). Check every statement against the code, remove what is said twice
   (one home, links elsewhere), make the files agree with each other and with
   `.agent-defs/`, and give each a clear scope. Apply `.agent-defs/language.md` throughout:
-  it holds for every published text, and the docs still carry 124 em dashes.
+  it holds for every published text, and the docs still carry over a hundred em dashes.
 - [ ] **DECIDE — how code and tests get their settings.** Each service builds one settings
-  object when `core/config.py` is imported, and 15 modules import it directly. Tests override
+  object when `core/config.py` is imported, and 13 modules import it directly. Tests override
   it by patching that object or by dropping `core.config` from `sys.modules` and re-importing,
   so results can depend on import order. Reconsider passing settings in (for example
   FastAPI's cached `get_settings()` with `Depends`, swapped in tests through
