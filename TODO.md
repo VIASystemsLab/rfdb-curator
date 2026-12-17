@@ -115,6 +115,15 @@ in this repository too.
   `lrmoo:F1_Work` needs exactly one title; Agent Roles carry only declared properties. Back up
   first and count each change with a `SELECT` before writing.
 
+- [ ] **Links that state several classes, in the class-only fallback.** A link field picks its
+  candidates from the form its `sh:node` names, which is the intended path; every link in the
+  rfdb schema names one. Only a link without `sh:node` falls back to its `sh:class`, and the
+  field descriptor's `nodeClass` holds one class: with `sh:class lrmoo:F1_Work, mm:MusicEntity`
+  it carries whichever rdflib returns first (`graph.value` in `_extract_property`,
+  [schema_extractor.py](rfdb-core/rfdb_core/schema_extractor.py)). Such a fallback picker would
+  also offer records that have only one of the classes, and saving one fails validation. Fix
+  when a schema needs it: add every class to the descriptor (e.g. `nodeClasses`) and have the
+  fallback search match all of them. Validation is not affected; it reads the schema.
 - [ ] Complete the shape-role policy for nested shapes and helper records (see [architecture.md](docs/architecture.md#shape-role-policy)).
 - [ ] Check bridge-node removal and the rollback of a failed write against Oxigraph. `tests/curator/test_agent_role_nested.py` covers them on an rdflib-backed store double; the live suite covers adding, editing in place and deleting, not these two.
 - [ ] Improve JSON-LD handling for nested forms and repeated multilingual values.
