@@ -14,6 +14,11 @@ rfdb:RoleTypeScheme a skos:ConceptScheme ;
   rdfs:label "RFDB Role Types"@en ;
   skos:altLabel "Tipi di ruolo RFDB"@it .
 
+# Subject headings: each is `a source:Subject, skos:Concept` in this scheme.
+rfdb:SubjectScheme a skos:ConceptScheme ;
+  rdfs:label "RFDB Subjects"@en ;
+  skos:altLabel "Soggetti RFDB"@it .
+
 # --- Core Type vocabulary ---
 rfdb:Libretto a core:Type, skos:Concept ;
   rdfs:label "Libretto"@en ;
@@ -41,6 +46,11 @@ rfdb:Compositore a core:Role, skos:Concept ;
 rfdb:Librettista a core:Role, skos:Concept ;
   rdfs:label "Librettista"@it ;
   skos:altLabel "Librettist"@en ;
+  skos:inScheme rfdb:RoleTypeScheme .
+
+rfdb:Autore a core:Role, skos:Concept ;
+  rdfs:label "Autore"@it ;
+  skos:altLabel "Author"@en ;
   skos:inScheme rfdb:RoleTypeScheme .
 
 rfdb:Traduttore a core:Role, skos:Concept ;

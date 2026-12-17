@@ -42,8 +42,14 @@ def test_typed_place_missing_required_label_is_rejected() -> None:
 
 
 def test_typed_place_with_label_conforms() -> None:
-    """The same node conforms once the required label is present."""
-    assert _conforms('rfdb:P1 a core:Place ; rdfs:label "Verona" .\n')
+    """The same node conforms once it has the required label and one level."""
+    assert _conforms('rfdb:P1 a core:Place, core:City ; rdfs:label "Verona" .\n')
+
+
+def test_place_without_exactly_one_level_is_rejected() -> None:
+    """A place needs exactly one level class beside core:Place: none or two fail."""
+    assert not _conforms('rfdb:P1 a core:Place ; rdfs:label "Verona" .\n')
+    assert not _conforms('rfdb:P1 a core:Place, core:City, core:Region ; rdfs:label "Verona" .\n')
 
 
 def test_untyped_node_skips_place_constraints() -> None:

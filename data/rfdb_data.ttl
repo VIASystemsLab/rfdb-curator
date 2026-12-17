@@ -2,6 +2,7 @@
 @prefix core: <https://w3id.org/polifonia/ontology/core/> .
 @prefix dcterms: <http://purl.org/dc/terms/> .
 @prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix geo: <http://www.w3.org/2003/01/geo/wgs84_pos#> .
 @prefix lrmoo: <http://iflastandards.info/ns/lrm/lrmoo/> .
 @prefix mm: <https://w3id.org/polifonia/ontology/music-meta/> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
@@ -46,12 +47,13 @@ rfdb:Libretto_11a a source:Source, lrmoo:F5_Item ;
     cidoc:P51_has_former_or_current_owner rfdb:HO_1 ;
     core:hasPlace rfdb:Place_P1 ;
     core:hasType rfdb:Libretto ;
-    dcterms:contributor rfdb:Contributor_1 ;
+    dcterms:contributor rfdb:Donor_1 ;
     cidoc:P138i_has_representation rfdb:DigitalCopy_11a .
 
 rfdb:Libretto_11d_expression a lrmoo:F2_Expression ;
     rdfs:label "La *forza dell'amore e dell'odio"@it ;
     cidoc:P148i_is_component_of rfdb:T11 ;
+    dcterms:language <http://glottolog.org/resource/languoid/id/ital1282> ;
     core:hasAgentRole rfdb:AR_3 .
 
 rfdb:Libretto_11d_manifestation a lrmoo:F3_Manifestation ;
@@ -69,7 +71,7 @@ rfdb:Libretto_11d_item a source:Source, lrmoo:F5_Item ;
     cidoc:P51_has_former_or_current_owner rfdb:HO_2 ;
     core:hasPlace rfdb:Place_P2 ;
     core:hasType rfdb:Libretto ;
-    dcterms:contributor rfdb:Contributor_1 ;
+    dcterms:contributor rfdb:Donor_1 ;
     cidoc:P138i_has_representation rfdb:DigitalCopy_11d .
 
 rfdb:Person_1 a core:Person ;
@@ -82,9 +84,11 @@ rfdb:Person_3 a core:Person ;
     owl:sameAs wd:Q29473 ;
     wdt:P214 "64192672" .
 
-rfdb:Place_P2 a core:Place ;
+rfdb:Place_P2 a core:Place, core:City ;
     rdfs:label "Milano"@en ;
-    owl:sameAs wd:Q490 .
+    owl:sameAs wd:Q490 ;
+    geo:lat 45.466944444444 ;
+    geo:long 9.19 .
 
 rfdb:Cantante a core:Role ;
     rdfs:label "Cantante"@it ;
@@ -99,7 +103,7 @@ rfdb:HO_1 a core:Organization ;
 rfdb:HO_2 a core:Organization ;
     rdfs:label "Biblioteca Nazionale Braidense"@it ;
     core:hasPlace rfdb:Place_P2 ;
-    skos:altLabel "I-Bc"@it .
+    skos:altLabel "I-Mb"@en .
 
 rfdb:Libretto a core:Type ;
     rdfs:label "Libretto"@en .
@@ -112,9 +116,20 @@ rfdb:Person_4 a core:Person ;
     wdt:P214 "100995617" ;
     wdt:P5504 "people/30000135" .
 
-rfdb:Place_P1 a core:Place ;
+rfdb:Place_P1 a core:Place, core:City ;
     rdfs:label "San Pietroburgo"@en ;
-    owl:sameAs wd:Q656 .
+    owl:sameAs wd:Q656 ;
+    geo:lat 59.95 ;
+    geo:long 30.316666666667 .
+
+rfdb:Place_P3 a core:Place, core:PhysicalSite ;
+    rdfs:label "Teatro Regio Ducale"@it ;
+    skos:altLabel "Teatro Regio Ducal"@en,
+        "Regio Ducal Teatro"@it ;
+    owl:sameAs wd:Q3277167 ;
+    geo:lat 45.4632 ;
+    geo:long 9.19114 ;
+    cidoc:P89_falls_within rfdb:Place_P2 .
 
 rfdb:T11 a mm:MusicEntity, lrmoo:F1_Work ;
     rdfs:label "La *forza dell'amore e dell'odio"@en ;
@@ -139,7 +154,7 @@ rfdb:Performance_1734 a lrmoo:F31_Performance ;
     rdfs:label "La *forza dell'amore e dell'odio, Milano 1734"@en ;
     lrmoo:R80_performed rfdb:T11 ;
     dcterms:date "1734"^^xsd:gYear ;
-    core:hasPlace rfdb:Place_P2 ;
+    core:hasPlace rfdb:Place_P3 ;
     cidoc:P16_used_specific_object rfdb:Libretto_11d_manifestation .
 
 rfdb:Performance_1736 a lrmoo:F31_Performance ;
@@ -149,7 +164,7 @@ rfdb:Performance_1736 a lrmoo:F31_Performance ;
     core:hasPlace rfdb:Place_P1 ;
     cidoc:P16_used_specific_object rfdb:Libretto_11_manifestation .
 
-rfdb:Contributor_1 a foaf:Person ;
+rfdb:Donor_1 a foaf:Agent, foaf:Person ;
     rdfs:label "Anna Giust"@en ;
     foaf:name "Prof. Anna Giust"@en .
 

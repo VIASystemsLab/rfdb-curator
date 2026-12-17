@@ -44,11 +44,13 @@
 @prefix wd:      <http://www.wikidata.org/entity/> .
 
 # The schema's own release and prefix map, kept as data so they survive
-# parsing. Every @prefix above has a matching sh:declare below, and
-# owl:versionInfo matches the vX.Y.Z tag of the release.
+# parsing. Every @prefix above has a matching sh:declare below,
+# owl:versionInfo matches the vX.Y.Z tag of the release, and owl:versionIRI
+# is the ontology IRI followed by that version.
 rfdbs:
   a owl:Ontology ;
-  owl:versionInfo "2.2.2" ;
+  owl:versionInfo "3.0.0" ;
+  owl:versionIRI <https://rosfeatr.eu/rdf/schema/3.0.0> ;
   sh:declare
     [ sh:prefix "cidoc" ; sh:namespace "http://www.cidoc-crm.org/cidoc-crm/"^^xsd:anyURI ] ,
     [ sh:prefix "core" ; sh:namespace "https://w3id.org/polifonia/ontology/core/"^^xsd:anyURI ] ,
@@ -95,6 +97,20 @@ rfdbs:PlaceShape
   sh:targetClass core:Place ;
   rdfs:label "Place"@en, "Luogo"@it ;
   sh:description "A geographic location or place, which may be associated with various resources such as publication locations or organization locations."@en ;
+  # A place is typed core:Place plus exactly one level, one of the Polifonia
+  # Core classes below, e.g. `a core:Place, core:City`; a venue is a
+  # core:PhysicalSite. core:Place stays explicit because the form picker
+  # matches the class exactly. None of the levels is a subclass of another,
+  # so RDFS inference never adds a second one.
+  sh:xone (
+    [ sh:class core:Country ]
+    [ sh:class core:Region ]
+    [ sh:class core:Province ]
+    [ sh:class core:City ]
+    [ sh:class core:District ]
+    [ sh:class core:Street ]
+    [ sh:class core:PhysicalSite ]
+  ) ;
   sh:property [
     sh:path rdfs:label ;
     sh:name "Name"@en, "Nome"@it ;
@@ -118,16 +134,50 @@ rfdbs:PlaceShape
     sh:minCount 0 ;
     sh:nodeKind sh:IRI ;
     sh:description "External identifier for the place (use to link to Wikidata)" ;
+  ] ;
+  sh:property [
+    sh:path cidoc:P89_falls_within ;
+    sh:name "Falls within"@en, "Si trova in"@it ;
+    sh:maxCount 1 ;
+    sh:nodeKind sh:IRI ;
+    sh:class core:Place ;
+    sh:node rfdbs:PlaceShape ;
+    sh:description "The larger place this place lies within, e.g. a venue within its city" ;
+  ] ;
+  # TODO: say where coordinates should come from (GeoNames, OpenStreetMap,
+  # Wikidata), in which format, and how the form hints at it.
+  sh:property [
+    sh:path geo:lat ;
+    sh:name "Latitude"@en, "Latitudine"@it ;
+    sh:maxCount 1 ;
+    sh:datatype xsd:decimal ;
+    sh:minInclusive -90 ;
+    sh:maxInclusive 90 ;
+    sh:description "WGS84 latitude in decimal degrees, positive north, e.g. 45.5" ;
+  ] ;
+  sh:property [
+    sh:path geo:long ;
+    sh:name "Longitude"@en, "Longitudine"@it ;
+    sh:maxCount 1 ;
+    sh:datatype xsd:decimal ;
+    sh:minInclusive -180 ;
+    sh:maxInclusive 180 ;
+    sh:description "WGS84 longitude in decimal degrees, positive east, e.g. 9.2" ;
   ] .
 
 # ================================
 # Shape for Subject
 # ================================
+# A subject is a heading for what a work is about, like a role or a type:
+# a concept typed source:Subject and skos:Concept, in rfdb:SubjectScheme.
+# It does not target cidoc:E89_Propositional_Object: under RDFS inference
+# with CIDOC CRM and LRMoo, works, expressions and digital copies are E89
+# too, and would all be checked as subjects.
 rfdbs:SubjectShape
   a sh:NodeShape ;
-  sh:targetClass cidoc:E89_Propositional_Object ;
+  sh:targetClass source:Subject ;
   rdfs:label "Subject"@en, "Soggetto"@it ;
-  sh:description "A subject, theme, concept, or topic that can be associated with musical works or other resources. Subjects include stories, plots, characters, and narrative elements."@en ;
+  sh:description "A subject heading: what a work is about, such as a story, a theme, a character, a historical event or a real person. A concept typed source:Subject and skos:Concept, in rfdb:SubjectScheme."@en ;
   sh:property [
     sh:path rdfs:label ;
     sh:name "Name"@en, "Nome"@it ;
@@ -181,13 +231,27 @@ rfdbs:SourceTypeShape
 
 # ================================
 # Shape for Musical Work (Opera/Composition)
+# A Work with music: it inherits every field from WorkShape through
+# sh:node, and holds here only what is specific to music.
 # ================================
 rfdbs:MusicalWorkShape
   a sh:NodeShape ;
   sh:targetClass mm:MusicEntity ;
   sh:class lrmoo:F1_Work ;
+  sh:node rfdbs:WorkShape ;
   rdfs:label "Musical Work"@en, "Opera musicale"@it ;
-  sh:description "A musical work such as an opera or composition. A work is the intellectual creation itself, distinct from its various expressions and manifestations."@en ;
+  sh:description "A musical work such as an opera or composition. A work is the intellectual creation itself, distinct from its various expressions and manifestations."@en .
+
+# ================================
+# Shape for Work (any LRMoo F1, musical or not)
+# Applies to every F1_Work, and MusicalWorkShape inherits its fields
+# through sh:node.
+# ================================
+rfdbs:WorkShape
+  a sh:NodeShape ;
+  sh:targetClass lrmoo:F1_Work ;
+  rdfs:label "Work"@en, "Opera"@it ;
+  sh:description "A work of any kind, musical or not: an opera, or a play or novel a libretto is based on. A work is the intellectual creation itself, distinct from its various expressions and manifestations."@en ;
   sh:property [
     sh:path rdfs:label ;
     sh:name "Title"@en, "Titolo"@it ;
@@ -197,7 +261,7 @@ rfdbs:MusicalWorkShape
       [ sh:datatype rdf:langString ]
       [ sh:datatype xsd:string ]
     ) ;
-    sh:description "A musical work must have exactly one label" ;
+    sh:description "A work must have exactly one label" ;
   ] ;
   sh:property [
     sh:path skos:altLabel ;
@@ -214,7 +278,7 @@ rfdbs:MusicalWorkShape
       [ sh:datatype xsd:gYear ]
       [ sh:datatype xsd:gYearMonth ]
     ) ;
-    sh:description "Year or date associated with the work, e.g., '1736'^^xsd:gYear" ;
+    sh:description "Year or date associated with the work, e.g., '1734'^^xsd:gYear" ;
   ] ;
   sh:property [
     sh:path owl:sameAs ;
@@ -235,9 +299,9 @@ rfdbs:MusicalWorkShape
     sh:path cidoc:P129_is_about ;
     sh:name "Subjects"@en, "Soggetti"@it ;
     sh:nodeKind sh:IRI ;
-    sh:class cidoc:E89_Propositional_Object ;
+    sh:class source:Subject ;
     sh:node rfdbs:SubjectShape ;
-    sh:description "Subject(s) of the work (themes, concepts, events, stories, characters, etc.)" ;
+    sh:description "Subject(s) of the work, as headings from rfdb:SubjectScheme: stories, themes, characters, events, real people. A work the content is drawn from is linked with R2 or R68, not entered as a subject." ;
   ] ;
   sh:property [
     sh:path core:hasAgentRole ;
@@ -245,7 +309,23 @@ rfdbs:MusicalWorkShape
     sh:nodeKind sh:IRI ;
     sh:class core:AgentRole ;
     sh:node rfdbs:AgentRoleShape ;
-    sh:description "Agent roles for the work: composer, etc." ;
+    sh:description "Agent roles for the work: author, composer, etc." ;
+  ] ;
+  sh:property [
+    sh:path lrmoo:R2_is_derivative_of ;
+    sh:name "Based on"@en, "È basato su"@it ;
+    sh:nodeKind sh:IRI ;
+    sh:class lrmoo:F1_Work ;
+    sh:node rfdbs:WorkShape ;
+    sh:description "Work whose content this work modifies, e.g. the play a libretto is based on (LRMoo R2 is derivative of / has derivative). Stored on the derived work." ;
+  ] ;
+  sh:property [
+    sh:path lrmoo:R68_is_inspired_by ;
+    sh:name "Inspired by"@en, "È ispirato a"@it ;
+    sh:nodeKind sh:IRI ;
+    sh:class lrmoo:F1_Work ;
+    sh:node rfdbs:WorkShape ;
+    sh:description "Work that served as a source of ideas for this work, without either being part of the other (LRMoo R68 is inspired by / is inspiration for). Weaker than R2. Stored on the derived work." ;
   ] .
 
 # ================================
@@ -272,7 +352,7 @@ rfdbs:ExpressionShape
     sh:name "Musical work"@en, "Opera musicale"@it ;
     sh:maxCount 1 ;
     sh:nodeKind sh:IRI ;
-    sh:class lrmoo:F1_Work ;
+    sh:class lrmoo:F1_Work, mm:MusicEntity ;
     sh:node rfdbs:MusicalWorkShape ;
     sh:description "The Musical Work this expression is a component of (e.g. the opera a libretto belongs to). Inverse of cidoc:P148_has_component; gives a single child→parent link direction across the WEMI chain." ;
   ] ;
@@ -285,6 +365,14 @@ rfdbs:ExpressionShape
     sh:class lrmoo:F2_Expression ;
     sh:node rfdbs:ExpressionShape ;
     sh:description "Source expression this one derives from, e.g. a translated libretto's R76 is derivative of the original-language libretto (LRMoo R76 is derivative of / has derivative)." ;
+  ] ;
+  sh:property [
+    sh:path dcterms:language ;
+    sh:name "Language"@en, "Lingua"@it ;
+    sh:nodeKind sh:IRI ;
+    sh:class dcterms:LinguisticSystem ;
+    sh:node rfdbs:LanguageShape ;
+    sh:description "Language(s) of the expression's text, e.g., from glottolog.org as 'http://glottolog.org/resource/languoid/id/ital1282'. A translation is an Expression in another language, derived from the original with R76." ;
   ] ;
   sh:property [
     sh:path skos:altLabel ;
@@ -436,7 +524,7 @@ rfdbs:SourceShape
     sh:nodeKind sh:IRI ;
     sh:class core:Place ;
     sh:node rfdbs:PlaceShape ;
-    sh:description "Place of publication (Luogo), e.g., rfdb:SanPietroburgo" ;
+    sh:description "Place of publication as the imprint gives it, usually a core:City, e.g., rfdb:Place_P2 (Milano) for a libretto printed \"IN MILANO\"" ;
   ] ;
 
   sh:property [
@@ -518,7 +606,8 @@ rfdbs:SourceShape
     sh:name "Digital copy donor"@en, "Donatore della copia digitale"@it ;
     sh:maxCount 1 ;
     sh:nodeKind sh:IRI ;
-    sh:node rfdbs:ContributorShape ;
+    sh:class foaf:Agent ;
+    sh:node rfdbs:DonorShape ;
     sh:description "Donor/provider of the digital copy of this source, when distinct from its physical owner (P51_has_former_or_current_owner)." ;
   ] ;
 
@@ -797,24 +886,25 @@ rfdbs:LanguageShape
 
 # ================================
 # Shape for Donor of Source
-# here called Contributor
 # Deliberately uses foaf:Person / foaf:Organization, NOT core:Person /
-# core:Organization. This keeps Contributor identities structurally
+# core:Organization. This keeps Donor identities structurally
 # separate from composers, librettists, and holding institutions:
 # donor/provenance attribution is intentionally modeled with
 # dcterms:contributor, not with the open core:Role vocabulary used by
 # core:hasAgentRole bridge records for creative/performance participation.
-# a node can only satisfy this shape if it is explicitly typed
-# foaf:Person or foaf:Organization, which none of the core:-typed
-# entities elsewhere in this file are. Reusing a core:Person node here
-# would require deliberately adding that type, not an accidental slip.
+# A donor is typed foaf:Agent, the class the source's link states and
+# this shape targets, and also foaf:Person or foaf:Organization. A node
+# can only satisfy this shape with those explicit types, which none of
+# the core:-typed entities elsewhere in this file have. Reusing a
+# core:Person node here would require deliberately adding those types,
+# not an accidental slip.
 # ================================
-rfdbs:ContributorShape
+rfdbs:DonorShape
 a sh:NodeShape ;
-rdfs:label "Contributor"@en, "Collaboratore"@it ;
+rdfs:label "Donor"@en, "Donatore"@it ;
 sh:targetClass foaf:Agent ;
-sh:description "A person or institution credited as a contributor to a source, e.g. the donor of a digital copy — kept structurally separate from core:Person/core:Organization." ;
-sh:or (
+sh:description "A person or institution that donated or provided the digital copy of a source, linked from the source with dcterms:contributor. Kept structurally separate from core:Person and core:Organization." ;
+sh:xone (
   [ sh:class foaf:Person ]
   [ sh:class foaf:Organization ]
 ) ;
@@ -827,7 +917,7 @@ sh:property [
       [ sh:datatype rdf:langString ]
       [ sh:datatype xsd:string ]
     ) ;
-    sh:description "Contributor's short name (person or organization)" ;
+    sh:description "Donor's short name (person or organization)" ;
   ] ;
 sh:property [
   sh:path foaf:name ;
@@ -835,7 +925,7 @@ sh:property [
   sh:minCount 1 ;
   sh:maxCount 1 ;
   sh:or ( [ sh:datatype rdf:langString ] [ sh:datatype xsd:string ] ) ;
-  sh:description "Contributor's full name (person first last name or organization official expanded name)" ;
+  sh:description "Donor's full name (person first last name or organization official expanded name)" ;
 ] .
 
 
@@ -869,7 +959,7 @@ rfdbs:PerformanceShape
     sh:name "Work performed"@en, "Opera rappresentata"@it ;
     sh:minCount 1 ;
     sh:nodeKind sh:IRI ;
-    sh:class lrmoo:F1_Work ;
+    sh:class lrmoo:F1_Work, mm:MusicEntity ;
     sh:node rfdbs:MusicalWorkShape ;
     sh:description "The Work performed (R80 performed / is performed in)" ;
   ] ;
@@ -893,7 +983,7 @@ rfdbs:PerformanceShape
     sh:nodeKind sh:IRI ;
     sh:class core:Place ;
     sh:node rfdbs:PlaceShape ;
-    sh:description "Venue of the performance, e.g., rfdb:RegioDucalTeatroMilano" ;
+    sh:description "Venue of the performance, a core:PhysicalSite falling within its city, e.g., rfdb:Place_P3 (Teatro Regio Ducale, Milano)" ;
   ] ;
 
   sh:property [

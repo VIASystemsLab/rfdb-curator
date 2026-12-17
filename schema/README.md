@@ -10,15 +10,15 @@ example data that go with it. Model changes go upstream, not into these files.
 | | |
 | - | - |
 | Upstream | <https://github.com/VIASystemsLab/rfdb-schema> |
-| Release | `v2.2.2` (`owl:versionInfo "2.2.2"` in `rfdb_schema.ttl`) |
-| Commit | `6a6c74f3d98dd1258ce658751f75624600129e8f` |
-| Copied | 2026-10-17 |
+| Release | `v3.0.0` (`owl:versionInfo "3.0.0"` in `rfdb_schema.ttl`) |
+| Commit | `cc629a9e1c41174e4ade759965d00e4170a37763` |
+| Copied | 2026-12-17 |
 
 | Local file | Upstream path | Git blob id at the release |
 | - | - | - |
-| `schema/rfdb_schema.ttl` | `schema/schema.ttl` | `75bfc4c7747aa7e9eda1e579a1e6ef8799abd3d7` |
-| `data/rfdb_vocab.ttl` | `data/vocab.ttl` | `80729d80ba52785ca71d055154b6ead69b95ed8a` |
-| `data/rfdb_data.ttl` | `data/examples/data.ttl` | `92468a8cfd0238b339ed5bf89ed1c818458dac48` |
+| `schema/rfdb_schema.ttl` | `schema/schema.ttl` | `c7164c120c6d5e3f029eacb9f855240cda808bb5` |
+| `data/rfdb_vocab.ttl` | `data/vocab.ttl` | `75e2eda6d1ff8dbc997dab267979889aa040a69a` |
+| `data/rfdb_data.ttl` | `data/examples/data.ttl` | `42cdb7518d1d97de003d9bc7393f6b359bc8380c` |
 
 ## Checking the copy
 
