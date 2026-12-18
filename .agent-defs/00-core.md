@@ -8,7 +8,8 @@ rule here conflicts with what seems convenient, the rule wins.
 When two rules disagree, the one higher in this list applies:
 
 1. The user's explicit instruction in this session.
-2. `repo-specific.md`, this repository's own rules, for what it names.
+2. `repo-specific.md` and the "This repository" section that closes
+   `AGENTS.md`, this repository's own rules, for what they name.
 3. The profile modules, such as `python-package.md`.
 4. The shared modules: this file, `git-workflow.md`, `security.md` and the
    rest.

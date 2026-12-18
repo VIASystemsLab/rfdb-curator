@@ -201,8 +201,13 @@ and only where such a relaxation exists.
 
 The default for anything GitHub-side is to prepare the material and hand it
 over: write the PR title and body to a `bot-*.md` note in `.temp/`, give the
-`pull/new/<branch>` URL, and let the user open it in the browser. Same for
-issues, reviews and releases. `gh` acts under the user's own credentials on a
+compare URL, `https://github.com/<owner>/<repo>/compare/<base>...<branch>`,
+with `<owner>/<repo>` the remote the branch was pushed to, and let the user
+open it in the browser. Same for issues, reviews and releases.
+Never give the `pull/new/<branch>` URL a push prints: on a fork, GitHub makes the parent repository the base, so the PR would open on someone else's project.
+A PR to the parent is opened only when the user asks for one, from the parent's `compare/<base>...<fork-owner>:<branch>`, and the note says so.
+Wherever a relaxation allows `gh`, `gh pr create` takes `--repo` for the same reason.
+`gh` acts under the user's own credentials on a
 shared remote, and a PR opened from here is visible to everyone watching the
 repository before they have read a word of it.
 Pushing a branch that has no PR yet is the request for its handoff note: write the note in the same turn as the push, without asking, and never fold it into a question about other work.
@@ -217,7 +222,7 @@ it. `gh` acts *now*, as them, on something they have not seen.
 ### Shape of a handoff note
 
 A handoff note is a draft to send, as "Reporting" in the working-style rules says.
-Above the `---`: branch state, the `pull/new/` URL, the title in a fenced block to copy, the findings of the review "Verifying" asks for, and anything else the user should know *before* sending, including caveats, omissions and questions.
+Above the `---`: branch state, the compare URL and the repository it opens in, the title in a fenced block to copy, the findings of the review "Verifying" asks for, and anything else the user should know *before* sending, including caveats, omissions and questions.
 Below it: the PR body, provenance line included, so it can be pasted into the description box in one go.
 Headings inside the body start at `##`.
 
