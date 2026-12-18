@@ -227,6 +227,20 @@ in this repository too.
 > and a warning — treat that header as a signal the cleanup run below is overdue. The first two
 > items below cover production deployment and operation.
 
+- [ ] **NEXT — Garage v2.4.1 → v2.6.0 (Dependabot PR #23).** Release notes read
+  ([v2.5.0](https://github.com/deuxfleurs-org/garage/releases/tag/v2.5.0),
+  [v2.6.0](https://github.com/deuxfleurs-org/garage/releases/tag/v2.6.0)); nothing in them
+  touches how RFDB uses Garage:
+  - Bucket lifecycle endpoints now need an owner key (breaking in v2.5.0): unused here.
+  - Quota check added to CopyObject, which the promotion to `registered/` uses: no quota is set.
+  - Optional new `garage.toml` endpoint key and an admin web interface: neither needed for one
+    node with no `[admin]` section.
+  - **No downgrade:** a node that has run v2.5.0 or later must not go back to v2.4.1. Only dev
+    volumes are affected while production Garage is not deployed; once it is, back up its
+    volumes before any Garage upgrade.
+
+  Left before merging: on the dev stack with the new image, upload a scan, promote it by
+  saving a record that references it, and download it from the data explorer.
 - [ ] **OPERATIONAL — run the file-storage cleanup periodically:** `docker compose exec curator-backend python scripts/cleanup_files.py` (add `--dry-run` to preview). Purges abandoned staged uploads (>24h), unreferenced registered files (>24h grace), and orphaned digital-copy nodes. The Data Context Panel "File storage" section shows when counts grow.
 - [x] **DONE — production digital-copy storage.** `garage` is in [docker-compose.prod.yml](docker-compose.prod.yml) on the `internal` network only (never on `edge`), with `read_only`, `no-new-privileges` and tmpfs hardening; [proxy/Caddyfile](proxy/Caddyfile) sets `request_body max_size {$RFDB_MAX_UPLOAD}` on the curator prefix, which is the only prefix that accepts uploads; the S3 wiring reaches both backends from one YAML anchor. Documented in [deployment.md](docs/deployment.md#production-deployment) (topology table + runbook). **Not yet deployed anywhere** — see the status note at that heading.
 - [ ] **FUTURE — scale the production deployment.** The curator runs one uvicorn worker
