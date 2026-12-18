@@ -144,7 +144,7 @@ Do this in order and stop as soon as it's clean; don't reach for full pySHACL un
 raises a real question.
 
 1. `git diff -- data/<file>.ttl`: read the actual diff, not the whole file.
-2. `uv run --offline python -c "from rdflib import Graph; Graph().parse('data/<file>.ttl', format='turtle')"`
+2. `uv run --offline --no-sync python -c "from rdflib import Graph; Graph().parse('data/<file>.ttl', format='turtle')"`
    is the syntax check, ~1s. Never merge in `glottolog_language.ttl` (38MB) for this.
 3. For each *new predicate* in the diff: `grep -n '<local-name>' schema/rfdb_schema.ttl`. Predicates
    absent from every shape are legal RDF (shapes aren't `sh:closed` by default) but are
@@ -174,8 +174,8 @@ Run ruff **from the repo root**, which is what CI does:
 ```bash
 # Python: run FROM THE REPO ROOT, mirrors CI exactly.
 # Covers every member and tests/ in one pass.
-uv run --offline ruff check .          # CI: "Ruff lint"
-uv run --offline ruff format --check . # CI: "Ruff format check"
+uv run --offline --no-sync ruff check .          # CI: "Ruff lint"
+uv run --offline --no-sync ruff format --check . # CI: "Ruff format check"
 
 # Frontend and Explorer, in their containers
 docker compose run --rm --no-deps curator-frontend npm run lint
@@ -199,7 +199,7 @@ and the prefix-map coverage check. They are opt-in: they run on every commit onc
 pre-commit run --all-files
 ```
 
-They do not run the test suites. They run `uv run --offline ruff …` from the repo
+They do not run the test suites. They run `uv run --offline --no-sync ruff …` from the repo
 root, as CI does, and drop any stale `VIRTUAL_ENV` (`env -u`) so uv resolves the
 root `.venv` without a warning.
 

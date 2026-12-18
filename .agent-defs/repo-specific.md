@@ -116,6 +116,11 @@ This also keeps the dependencies small.
 - **SHACL:** use `sh:NodeShape` for record-level constraints; keep `sh:class`
   on property shapes where required by SHACL grammar; use explicit
   cardinalities with `sh:minCount` and `sh:maxCount`.
+- **Never reserialise a whole RDF file with a tool unless asked.** It reorders
+  every triple, and the diff can no longer be read; change the lines the task
+  needs.
+- **Prefixes and base IRIs stay stable**, one prefix per namespace across the
+  repository.
 - RDF validation uses the Dockerized Jena `riot --validate` workflow in
   `build-commands.md` → "RDF Validation with Jena".
 
@@ -220,8 +225,8 @@ of these reaches the network, and none rewrites files.
 
 ```bash
 git status --short
-uv run --offline ruff check .
-uv run --offline ruff format --check .
+uv run --offline --no-sync ruff check .
+uv run --offline --no-sync ruff format --check .
 ```
 
 Plus the three Python suites, one run per member ([testing.md](testing.md) →
