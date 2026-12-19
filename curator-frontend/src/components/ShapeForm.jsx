@@ -622,8 +622,8 @@ export default function ShapeForm({
 
     const message =
       labels.length > 0
-        ? `Please fill required fields: ${labels.join(', ')}`
-        : 'Form is invalid. Please check required fields.'
+        ? `Please check these fields: ${labels.join(', ')}`
+        : 'Form is invalid. Please check the fields.'
 
     setSubmitError(message)
   }
@@ -731,6 +731,7 @@ export default function ShapeForm({
             allShapes={allShapes}
             register={register}
             control={control}
+            recordIri={record?.id}
           />
         ))}
       </div>

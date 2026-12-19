@@ -38,10 +38,15 @@ import FileField from './FileField.jsx'
 import LangStringList from './LangStringList.jsx'
 import StyledSelect from './StyledSelect.jsx'
 import UriList from './UriList.jsx'
-import { externalIdUrl } from '../utils/externalIds.js'
+import { externalIdUrl, identifierFromUrl } from '../utils/externalIds.js'
 import { LANG_OPTIONS, languageLabel } from '../utils/languages.js'
 
-export default function FormField({ field, allShapes, register, control }) {
+// The XSD datatypes derived from xsd:integer, by local name (the datatype arrives as a CURIE
+// such as "xsd:integer"): their lexical form has no decimal point.
+const INTEGER_DATATYPE =
+  /[:#/](integer|nonPositiveInteger|negativeInteger|long|int|short|byte|nonNegativeInteger|unsignedLong|unsignedInt|unsignedShort|unsignedByte|positiveInteger)$/
+
+export default function FormField({ field, allShapes, register, control, recordIri }) {
   const {
     path,
     name,
@@ -126,7 +131,7 @@ export default function FormField({ field, allShapes, register, control }) {
     return (
       <div className="field-group">
         {label}
-        <EntitySearch field={field} control={control} />
+        <EntitySearch field={field} control={control} excludeIri={recordIri} />
       </div>
     )
   }
@@ -187,15 +192,27 @@ export default function FormField({ field, allShapes, register, control }) {
 
   // ── Number ────────────────────────────────────────────────────────
   if (type === 'number') {
+    const isInteger = INTEGER_DATATYPE.test(field.datatype ?? '')
     return (
       <div className="field-group">
         {label}
+        {/* Text, not type="number": no step arrows, and scrolling over the field does not
+            change it. inputMode still brings up a numeric keyboard on phones. A decimal
+            field reads a comma as the decimal point, since the phone's locale may offer
+            one; an integer field accepts digits only. */}
         <input
           id={path}
           className="field-input"
-          type="number"
-          step="any"
-          {...register(path, { required: isRequired })}
+          type="text"
+          inputMode={isInteger ? 'numeric' : 'decimal'}
+          {...register(path, {
+            required: isRequired,
+            setValueAs: (v) => {
+              const text = String(v ?? '').trim()
+              return isInteger ? text : text.replace(',', '.')
+            },
+            pattern: isInteger ? /^[+-]?\d+$/ : /^[+-]?(\d+(\.\d*)?|\.\d+)$/,
+          })}
         />
       </div>
     )
@@ -314,7 +331,33 @@ export default function FormField({ field, allShapes, register, control }) {
           const showLink = linkTemplate && value && (!pattern || new RegExp(pattern).test(value))
           return (
             <>
-              <input id={path} className="field-input" type="text" {...field} />
+              <input
+                id={path}
+                className="field-input"
+                type="text"
+                {...field}
+                // A pasted link becomes the identifier at once, so pressing Enter right
+                // after pasting saves the identifier. The field holds one identifier, so
+                // the reduced value replaces the whole field.
+                onPaste={(event) => {
+                  if (!linkTemplate) return
+                  const pasted = event.clipboardData.getData('text')
+                  const id = identifierFromUrl(linkTemplate, pattern, pasted)
+                  if (id !== pasted) {
+                    event.preventDefault()
+                    field.onChange(id)
+                  }
+                }}
+                // Also on blur, for a link typed by hand. Not on change: while it is typed,
+                // a partial path could already match the pattern and be cut short.
+                onBlur={() => {
+                  if (linkTemplate) {
+                    const id = identifierFromUrl(linkTemplate, pattern, field.value)
+                    if (id !== field.value) field.onChange(id)
+                  }
+                  field.onBlur()
+                }}
+              />
               {showLink && (
                 <a
                   className="field-external-link"
