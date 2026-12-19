@@ -46,6 +46,14 @@ on it; where an open task builds on something already shipped, that context is n
   `build.rollupOptions.output.manualChunks` for large dependencies) rather than raising
   `build.chunkSizeWarningLimit`.
 
+- [ ] **Normalize whitespace in text inputs before saving.** The editor trims plain and
+  typed values, but not language-tagged ones (`toTypedLiteral` in
+  `curator-frontend/src/utils/jsonld.js`), so labels were saved with leading or trailing
+  spaces (" La *forza dell'amore e dell'odio"@it, "Pallavicino, Stefano Benedetto "@it).
+  Trim every literal, collapse runs of whitespace, and turn non-breaking spaces into plain
+  ones. Decide whether the curator backend should normalize too, for API clients that skip
+  the editor.
+
 ---
 
 ## Backend
@@ -107,6 +115,35 @@ in this repository too.
   subject, role and source type the curator created needs `skos:Concept` and its scheme
   (`rfdb:SubjectScheme`, `rfdb:RoleTypeScheme`, `rfdb:DocumentTypeScheme`). Back up
   first and count each change with a `SELECT` before writing.
+
+- [ ] **Validate text and link form, not only structure.** The deployed data passed 3.1.0
+  with errors the shapes do not catch:
+  - labels with leading or trailing spaces
+  - `owl:sameAs` pointing at a Wikidata web page (`https://www.wikidata.org/wiki/Q…`)
+    instead of the entity IRI (`http://www.wikidata.org/entity/Q…`)
+  - a Wikidata page IRI stored as the VIAF identifier (`wdt:P214`), which the `sh:pattern`
+    on that field did catch
+
+  Find out what SHACL can state for these (`sh:pattern` on literals, `sh:pattern` or
+  `sh:nodeKind` on IRIs) and ask upstream for it, since the shapes are copied. Whatever
+  SHACL cannot express belongs in the editor: normalize a Wikidata page URL to the entity
+  IRI on input.
+
+- [ ] **Links that loop back to the same record.** The link picker offers the record being
+  edited, so a Place can fall within itself. The same holds for any shape whose link fields
+  point at its own shape (`cidoc:P89_falls_within`, `skos:broader`, …). Fix it for every link
+  field, not for Place:
+  1. The picker leaves out the record being edited.
+  2. For longer loops (A within B within A), find a general rule: a SHACL-SPARQL constraint
+     upstream on every such property, or an editor check that walks the chain before saving.
+
+- [ ] **Clearer help text for external identifiers.** The VIAF and RISM descriptions in the
+  schema explain how Wikidata stores the value, not what a curator should type. They should
+  say: paste the number (`44588699`) or the whole link. The editor rejects a pasted link
+  (`http://viaf.org/viaf/44588699` fails the field's `sh:pattern`). It should keep the
+  identifier from any link on the template's site: the shortest trailing part of the path
+  that matches the pattern. That works for VIAF and RISM alike. The descriptions are copied
+  from upstream, so ask there once the editor accepts links.
 
 - [ ] **Links that state several classes, in the class-only fallback.** A link field picks its
   candidates from the form its `sh:node` names, which is the intended path; every link in the
@@ -215,6 +252,15 @@ in this repository too.
 ---
 
 ## DevOps
+
+- [ ] **Single entry point over plain HTTP, for hosts without a domain.** The test VM (VPN
+  only, reached by IP) runs the dev compose file with every service on its own port. The
+  production compose file already puts everything behind Caddy on one port, with paths, but
+  it assumes HTTPS: the Caddy site address, the CORS origins and `VITE_EXPLORER_BASE` are
+  all built as `https://${RFDB_DOMAIN}`. Make the scheme a setting (for example
+  `RFDB_SCHEME`, default `https`) that all three read. With `http` and an IP as
+  `RFDB_DOMAIN`, Caddy serves plain HTTP and requests no certificate. Then move the VM to
+  the production compose file.
 
 > Context — the digital-copy upload-first subsystem (staging → `registered/` promotion,
 > `rfdb-core/rfdb_core/file_storage.py`, `curator-backend/scripts/cleanup_files.py`, `GET /api/v1/dataexplorer/meta/files`)
