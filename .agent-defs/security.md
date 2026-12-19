@@ -63,8 +63,8 @@ In a repository with submodules it covers a fetch only with
 `--no-recurse-submodules`, since the submodules' remotes may live anywhere.
 
 Use a tool's offline mode where it has one. Plain `uv run` syncs the
-environment, and downloads, whenever the lockfile has moved; `uv run --offline`
-does not.
+environment, and downloads, whenever the lockfile has moved. `uv run --offline`
+does not download, but still syncs, which `--no-sync` stops.
 
 Where this clone has the permission rules (`.claude/settings.json`, written
 per clone), they prompt for or block the common commands above, but they cannot

@@ -77,12 +77,15 @@ def test_startup_initialization_order_populates_services_before_seeding(
 
     class SchemaExtractorStub:
         version = None
+        graph = Graph()  # states no ontology, like the validator stub
 
         def __init__(self, schema_path: str, _long_text_predicates=(), _external_id_links=None):
             calls.append("schema_extractor")
             self.schema_path = schema_path
 
     class ShaclValidatorStub:
+        identity = (frozenset(), frozenset())
+
         def __init__(self, schema_path: str):
             assert calls == ["schema_extractor", "shape_dep_graph"]
             calls.append("validator")
@@ -163,12 +166,15 @@ def test_reset_data_on_startup_clears_store_before_seeding(
 
     class SchemaExtractorStub:
         version = None
+        graph = Graph()  # states no ontology, like the validator stub
 
         def __init__(self, schema_path: str, _long_text_predicates=(), _external_id_links=None):
             calls.append("schema_extractor")
             self.schema_path = schema_path
 
     class ShaclValidatorStub:
+        identity = (frozenset(), frozenset())
+
         def __init__(self, schema_path: str):
             calls.append("validator")
             self.schema_path = schema_path
@@ -243,11 +249,14 @@ def test_first_write_can_read_shape_dep_graph_after_startup(
 
     class SchemaExtractorStub:
         version = None
+        graph = Graph()  # states no ontology, like the validator stub
 
         def __init__(self, schema_path: str, _long_text_predicates=(), _external_id_links=None):
             self.schema_path = schema_path
 
     class ShaclValidatorStub:
+        identity = (frozenset(), frozenset())
+
         def __init__(self, schema_path: str):
             self.schema_path = schema_path
 

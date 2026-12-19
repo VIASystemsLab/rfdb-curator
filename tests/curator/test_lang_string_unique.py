@@ -83,7 +83,7 @@ def _place_label_payload(label: dict) -> EntityData:
                 "core": "https://w3id.org/polifonia/ontology/core/",
                 "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
             },
-            "@type": "core:Place",
+            "@type": ["core:Place", "core:City"],
             "rdfs:label": label,
         },
         originalTriples=None,
@@ -148,7 +148,8 @@ def test_source_label_declares_unique_lang() -> None:
 def test_multilingual_altlabels_conform() -> None:
     """skos:altLabel (rdf:langString, no uniqueLang) accepts several languages."""
     assert _conforms(
-        'rfdb:P a core:Place ; rdfs:label "Verona"@it ; skos:altLabel "Verona"@en, "Vérone"@fr .\n'
+        'rfdb:P a core:Place, core:City ; rdfs:label "Verona"@it ;\n'
+        'skos:altLabel "Verona"@en, "Vérone"@fr .\n'
     )
 
 

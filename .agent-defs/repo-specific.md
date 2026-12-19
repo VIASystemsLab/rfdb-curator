@@ -116,12 +116,18 @@ This also keeps the dependencies small.
 - **SHACL:** use `sh:NodeShape` for record-level constraints; keep `sh:class`
   on property shapes where required by SHACL grammar; use explicit
   cardinalities with `sh:minCount` and `sh:maxCount`.
+- **Never reserialise a whole RDF file with a tool unless asked.** It reorders
+  every triple, and the diff can no longer be read; change the lines the task
+  needs.
+- **Prefixes and base IRIs stay stable**, one prefix per namespace across the
+  repository.
 - RDF validation uses the Dockerized Jena `riot --validate` workflow in
   `build-commands.md` → "RDF Validation with Jena".
 
 ## The schema is copied, not edited
 
-`schema/rfdb_schema.ttl`, `data/rfdb_vocab.ttl` and `data/rfdb_data.ttl` are copies of a
+`schema/rfdb_schema.ttl`, `schema/rfdb_schema_no_recursion.ttl`, `data/rfdb_vocab.ttl` and
+`data/rfdb_data.ttl` are copies of a
 tagged release of the upstream schema repository, recorded in
 `schema/README.md`. They change only by deliberately copying a newer release
 with the procedure there, never in passing as part of other work. A model
@@ -130,7 +136,7 @@ change is made upstream. If a task seems to need one, stop and say so.
 Two checks, when asked or before relying on the copy:
 
 - **Does the copy match the recorded release?** Offline: `git hash-object`
-  on each of the three files must print the blob id in `schema/README.md`, and
+  on each of the four files must print the blob id in `schema/README.md`, and
   `owl:versionInfo` in `schema/rfdb_schema.ttl` must equal the recorded release.
   Confirming the recorded ids against upstream (`git ls-tree <tag> <path>` in a
   clone) needs the network, so ask first.
@@ -219,8 +225,8 @@ of these reaches the network, and none rewrites files.
 
 ```bash
 git status --short
-uv run --offline ruff check .
-uv run --offline ruff format --check .
+uv run --offline --no-sync ruff check .
+uv run --offline --no-sync ruff format --check .
 ```
 
 Plus the three Python suites, one run per member ([testing.md](testing.md) →

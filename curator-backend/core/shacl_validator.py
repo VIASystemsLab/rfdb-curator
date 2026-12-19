@@ -15,7 +15,22 @@ from __future__ import annotations
 
 from pyshacl import validate
 from rdflib import Graph
-from rdflib.namespace import SH
+from rdflib.namespace import OWL, RDF, SH
+
+
+def schema_identity(graph: Graph) -> tuple[frozenset[str], frozenset[str]]:
+    """The ``owl:Ontology`` IRIs a schema states, and their ``owl:versionInfo`` values.
+
+    Two schema files with the same identity are two forms of one release, such as
+    a schema and the copy of it derived for validation.
+    """
+    ontologies = frozenset(str(o) for o in graph.subjects(RDF.type, OWL.Ontology))
+    versions = frozenset(
+        str(v)
+        for o in graph.subjects(RDF.type, OWL.Ontology)
+        for v in graph.objects(o, OWL.versionInfo)
+    )
+    return ontologies, versions
 
 
 class ShaclValidator:
@@ -29,6 +44,11 @@ class ShaclValidator:
     def __init__(self, schema_path: str) -> None:
         self._shacl_graph = Graph()
         self._shacl_graph.parse(schema_path, format="turtle")
+
+    @property
+    def identity(self) -> tuple[frozenset[str], frozenset[str]]:
+        """The validation schema's identity; see :func:`schema_identity`."""
+        return schema_identity(self._shacl_graph)
 
     def validate(self, data_graph: Graph) -> dict:
         """Validate `data_graph` against the SHACL schema.

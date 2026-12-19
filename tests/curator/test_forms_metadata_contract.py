@@ -57,6 +57,7 @@ FIELD_KEYS = {
     "maxCount",
     "pattern",
     "in",
+    "fixedValue",
 }
 
 FIELD_TYPES = {
@@ -71,6 +72,7 @@ FIELD_TYPES = {
     "entity-search",
     "uri",
     "file-list",
+    "fixed",
 }
 
 

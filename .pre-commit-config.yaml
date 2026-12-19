@@ -43,13 +43,13 @@ repos:
       - id: ruff-check
         name: ruff check (workspace)
         language: system
-        entry: bash -c 'env -u VIRTUAL_ENV uv run --offline ruff check --fix .'
+        entry: bash -c 'env -u VIRTUAL_ENV uv run --offline --no-sync ruff check --fix .'
         pass_filenames: false
         files: ^((curator|dataexplorer)-backend|rfdb-core|tests)/.*\.py$
       - id: ruff-format
         name: ruff format (workspace)
         language: system
-        entry: bash -c 'env -u VIRTUAL_ENV uv run --offline ruff format .'
+        entry: bash -c 'env -u VIRTUAL_ENV uv run --offline --no-sync ruff format .'
         pass_filenames: false
         files: ^((curator|dataexplorer)-backend|rfdb-core|tests)/.*\.py$
       # Every @prefix across the schema/data TTL files must be declared in the
@@ -59,6 +59,6 @@ repos:
       - id: prefix-map-check
         name: prefix-map coverage (schema sh:declare vs TTL files)
         language: system
-        entry: bash -c 'env -u VIRTUAL_ENV uv run --offline python curator-backend/scripts/check_prefixes.py'
+        entry: bash -c 'env -u VIRTUAL_ENV uv run --offline --no-sync python curator-backend/scripts/check_prefixes.py'
         pass_filenames: false
         files: ^(schema/.*\.ttl|data/.*\.ttl|rfdb-core/rfdb_core/prefixes\.py)$

@@ -19,7 +19,7 @@ dev compose file) equal to the checkout's hash. It writes into the stack's data
 graph and does not clean up: run it against a dev stack whose store may be wiped
 afterwards.
 
-The payloads follow the rfdb shapes (the LRMoo chain, AgentRole, Contributor), so
+The payloads follow the rfdb shapes (the LRMoo chain, AgentRole, Donor), so
 the suite runs only against a stack serving them, and skips otherwise. The
 namespaces are the stack's own: records are expected under its ``DATA_BASE_URI``
 and shapes looked up under its ``SCHEMA_BASE_URI``, both read from ``meta/schema``.
@@ -299,8 +299,13 @@ SOURCE_TYPES = [
     "http://iflastandards.info/ns/lrm/lrmoo/F5_Item",
 ]
 CORE_TYPE = "https://w3id.org/polifonia/ontology/core/Type"
+SKOS_CONCEPT = "http://www.w3.org/2004/02/skos/core#Concept"
+SKOS_IN_SCHEME = "http://www.w3.org/2004/02/skos/core#inScheme"
+# Concept schemes are fixed by the schema (sh:hasValue), whatever the stack's DATA_BASE_URI.
+RFDB_VOCAB = "https://rosfeatr.eu/rdf/data/"
 CORE_ORGANIZATION = "https://w3id.org/polifonia/ontology/core/Organization"
 CORE_PLACE = "https://w3id.org/polifonia/ontology/core/Place"
+CORE_CITY = "https://w3id.org/polifonia/ontology/core/City"
 CORE_HAS_PLACE = "https://w3id.org/polifonia/ontology/core/hasPlace"
 CORE_HAS_TYPE = "https://w3id.org/polifonia/ontology/core/hasType"
 PRISM_PUBLICATION_DATE = "http://prismstandard.org/namespaces/basic/2.0/publicationDate"
@@ -322,7 +327,7 @@ def _rfdb_shapes() -> dict[str, str]:
         "PlaceShape": CORE_PLACE,
         "HoldingOrganizationShape": CORE_ORGANIZATION,
         "DigitalCopyShape": SCHEMA_DIGITAL_DOCUMENT,
-        "ContributorShape": FOAF_AGENT,
+        "DonorShape": FOAF_AGENT,
     }
 
 
@@ -366,9 +371,18 @@ def _work_data(label: str, *cards: dict) -> dict:
     return data
 
 
+def _concept(klass: str, scheme: str, label: str) -> dict:
+    """A SKOS concept record (role, source type): its class, skos:Concept and its scheme."""
+    return {
+        "@type": [klass, SKOS_CONCEPT],
+        SKOS_IN_SCHEME: {"@id": RFDB_VOCAB + scheme},
+        RDFS_LABEL: _label(label),
+    }
+
+
 def _person_and_role(prefix: str) -> tuple[str, str]:
     person = _create("PersonShape", {"@type": CORE_PERSON, RDFS_LABEL: _label(f"{prefix} Person")})
-    role = _create("RoleShape", {"@type": CORE_ROLE, RDFS_LABEL: _label(f"{prefix} Role")})
+    role = _create("RoleShape", _concept(CORE_ROLE, "RoleTypeScheme", f"{prefix} Role"))
     return person, role
 
 
@@ -397,8 +411,10 @@ def _manifestation_data(label: str, expression_id: str) -> dict:
 
 def _source_data(prefix: str, manifestation_id: str) -> dict:
     """A Source with publication metadata, citing a new type, owner and place."""
-    source_type = _create("SourceTypeShape", {"@type": CORE_TYPE, RDFS_LABEL: _label("Libretto")})
-    place = _create("PlaceShape", {"@type": CORE_PLACE, RDFS_LABEL: _label(f"{prefix} City")})
+    source_type = _create("SourceTypeShape", _concept(CORE_TYPE, "DocumentTypeScheme", "Libretto"))
+    place = _create(
+        "PlaceShape", {"@type": [CORE_PLACE, CORE_CITY], RDFS_LABEL: _label(f"{prefix} City")}
+    )
     owner = _create(
         "HoldingOrganizationShape",
         {
@@ -708,10 +724,10 @@ def test_delete_removes_the_record_and_its_cards(api_client):
 
 
 # ---------------------------------------------------------------------------
-# Contributor polymorphic type tests
+# Donor type choice tests
 #
-# ContributorShape targets foaf:Agent but constrains every focus node with
-# `sh:or ( [sh:class foaf:Person] [sh:class foaf:Organization] )`. foaf:Agent
+# DonorShape targets foaf:Agent but constrains every focus node with
+# `sh:xone ( [sh:class foaf:Person] [sh:class foaf:Organization] )`. foaf:Agent
 # alone never satisfies that constraint, so callers must assert one of the
 # two concrete types alongside it -- see schema_extractor.typeOptions and
 # jsonld.buildJsonLdEntity on the frontend, which drive this from a form
@@ -719,7 +735,7 @@ def test_delete_removes_the_record_and_its_cards(api_client):
 # ---------------------------------------------------------------------------
 
 
-def _make_contributor_payload(label: str, concrete_type: str) -> dict:
+def _make_donor_payload(label: str, concrete_type: str) -> dict:
     return {
         "@type": [FOAF_AGENT, concrete_type],
         RDFS_LABEL: _label(label),
@@ -727,49 +743,45 @@ def _make_contributor_payload(label: str, concrete_type: str) -> dict:
     }
 
 
-def test_positive_contributor_person_insert_persists(api_client):
-    """A Contributor typed [foaf:Agent, foaf:Person] satisfies sh:or and persists."""
-    entity_id = _create("ContributorShape", _make_contributor_payload("Test Donor", FOAF_PERSON))
+def test_positive_donor_person_insert_persists(api_client):
+    """A Donor typed [foaf:Agent, foaf:Person] satisfies sh:xone and persists."""
+    entity_id = _create("DonorShape", _make_donor_payload("Test Donor", FOAF_PERSON))
     assert _objects(entity_id, RDF_TYPE) == {FOAF_AGENT, FOAF_PERSON}
 
 
-def test_positive_contributor_organization_insert_persists(api_client):
-    """A Contributor typed [foaf:Agent, foaf:Organization] also satisfies sh:or."""
-    entity_id = _create(
-        "ContributorShape", _make_contributor_payload("Test Donor", FOAF_ORGANIZATION)
-    )
+def test_positive_donor_organization_insert_persists(api_client):
+    """A Donor typed [foaf:Agent, foaf:Organization] also satisfies sh:xone."""
+    entity_id = _create("DonorShape", _make_donor_payload("Test Donor", FOAF_ORGANIZATION))
     assert _objects(entity_id, RDF_TYPE) == {FOAF_AGENT, FOAF_ORGANIZATION}
 
 
-def test_negative_contributor_missing_concrete_type_is_rejected(api_client):
-    """A Contributor typed only foaf:Agent fails sh:or and is not persisted.
+def test_negative_donor_missing_concrete_type_is_rejected(api_client):
+    """A Donor typed only foaf:Agent fails sh:xone and is not persisted.
 
     This is the payload a client sends when it emits `@type = shape.targetClass`
     alone, which is what the typeOptions selector exists to prevent.
     """
-    data = _make_contributor_payload("Test Donor", FOAF_PERSON)
+    data = _make_donor_payload("Test Donor", FOAF_PERSON)
     data["@type"] = FOAF_AGENT
-    status, body = _save("ContributorShape", data)
+    status, body = _save("DonorShape", data)
     assert status == 200
     assert body["success"] is False
     assert body["validationReport"]["conforms"] is False
     _assert_not_stored(body["entityId"])
 
 
-def test_contributor_appears_in_shape_scoped_list(api_client):
-    """A persisted Contributor is found by its shape-scoped listing query.
+def test_donor_appears_in_shape_scoped_list(api_client):
+    """A persisted Donor is found by its shape-scoped listing query.
 
     The list/count SPARQL for a shape does an exact `?id a <targetClassUri>`
     match with no subclass reasoning (see dataexplorer-backend/api/data.py), so the
-    Contributor's @type array must keep foaf:Agent alongside the concrete
-    type -- the concrete type alone satisfies sh:or but would silently drop
+    Donor's @type array must keep foaf:Agent alongside the concrete
+    type -- the concrete type alone satisfies sh:xone but would silently drop
     the entity from every shape-scoped listing.
     """
     suffix = _make_suffix()
-    entity_id = _create(
-        "ContributorShape", _make_contributor_payload(f"Donor {suffix}", FOAF_PERSON)
-    )
-    query = urlencode({"shapeId": _shape_iri("ContributorShape"), "q": suffix})
+    entity_id = _create("DonorShape", _make_donor_payload(f"Donor {suffix}", FOAF_PERSON))
+    query = urlencode({"shapeId": _shape_iri("DonorShape"), "q": suffix})
     status, listing = _read_json(f"/api/v1/dataexplorer/entities?{query}")
     assert status == 200
     assert any(item["id"] == entity_id for item in listing["items"])

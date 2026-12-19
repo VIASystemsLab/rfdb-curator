@@ -19,7 +19,8 @@ on it; where an open task builds on something already shipped, that context is n
   bindings. New views are then added by writing a query + template, not new frontend code.
   Open questions:
   - which entity types can be the starting point, and one template per type or a shared one;
-  - which relations count as "sub-edition" (e.g. `lrmoo:R4_embodies`, `R76_is_derivative_of`) —
+  - which relations count as "sub-edition" (e.g. `lrmoo:R4_embodies`, `R76_is_derivative_of`, and
+    since schema 3.0.0 `lrmoo:R2_is_derivative_of` and `lrmoo:R68_is_inspired_by` between Works) —
     encoded in the queries, so changeable without code;
   - template format and where templates live (files in the repo vs. RDF in the schema graph);
   - safety: only parameterised, read-only queries (SELECT/CONSTRUCT) with the IRI bound, never
@@ -27,17 +28,8 @@ on it; where an open task builds on something already shipped, that context is n
   - layout: tree vs. timeline; whether it lives in the graph explorer or in the curator.
 - [ ] Auto-refresh entity lists (e.g. "has place" relations) when backend data changes behind the scenes.
 - [ ] Records pagination with a default page size of 20 (frontend side; pairs with cursor-based SPARQL pagination under [Backend](#backend)).
-- [ ] Real-time validation — debounced SHACL checking on blur/change via `POST /api/v1/curator/validate`.
-- [ ] UI language switch (English / Italian). The schema names shapes and fields in both languages (`sh:name`), and vocabulary concepts carry an Italian `rdfs:label` with an English `skos:altLabel`, but the backend picks English for every label (`_english_first` in [schema_extractor.py](rfdb-core/rfdb_core/schema_extractor.py), `preferred_label` in [graph.py](dataexplorer-backend/api/graph.py)). Let the user pick the language in each UI, defaulting to the browser's: the shapes and entity endpoints return every language (or take a `lang` parameter), and the frontends choose. Cover shape and field names, controlled-vocabulary labels, and entity labels.
-- [ ] **Editor: stale and racing requests.** Three fetches can show the wrong data:
-  - the record list's search (`ShapeRecordList.jsx`) fires on every keystroke, has no stale
-    guard, so an older answer can land last, and only logs errors to the console;
-  - the inspector's record fetch (`ValidationPanel.jsx`) has the same pattern;
-  - on the first render after Edit, `recordLoading` is still false, so the form briefly
-    renders the previous record (the comment in `App.jsx` marks it). Deriving the loading
-    state as "a record is selected and the loaded one is not it" closes it.
-  Fix with an ignore flag per effect (as the record fetch in `App.jsx` now has) and a short
-  debounce on the search.
+- [ ] Real-time validation — debounced SHACL checking on blur/change via `POST /api/v1/curator/validate`. The route exists; the editor does not call it yet.
+- [ ] UI language switch (English / Italian). The schema names shapes and fields in both languages (`sh:name`), and vocabulary concepts carry an Italian `rdfs:label` with an English `skos:altLabel`, but the backend picks English for every label (`_english_first` in [schema_extractor.py](rfdb-core/rfdb_core/schema_extractor.py), `preferred_label` in [graph.py](dataexplorer-backend/api/graph.py)). Let the user pick the language in each UI, defaulting to the browser's: the shapes and entity endpoints return every language (or take a `lang` parameter), and the frontends choose. Cover shape and field names, controlled-vocabulary labels, entity labels, and the options of a type choice (a shape-level `sh:xone`/`sh:or` of classes), whose branches carry labels in both languages and today show the English one.
 - [ ] **DECIDE — the graph explorer's graph library.** It uses `reactflow` 11, the legacy
   line; its successor is `@xyflow/react` 12 (renamed package, API changes). Evaluate moving
   to it or to another library, against the explorer's needs (ELK layout, expanding nodes,
@@ -47,6 +39,12 @@ on it; where an open task builds on something already shipped, that context is n
   - [ ] Prefixes: per-entry `source` attribution (`schema` / `jsonld-context` / `runtime`); explicit prefix-drift warnings when mappings differ across schema, JSON-LD context, and runtime; copy Turtle prefix declaration / copy namespace IRI; search by prefix or namespace substring.
   - [ ] Phase 2 — operational guardrails: store health indicators, metadata freshness timestamp, schema/context mismatch diagnostics, actionable hints.
   - [ ] Phase 3 (optional, gated) — advanced operations: graph snapshot export, non-destructive graph diagnostics, controlled operational utilities. Keep the panel read-only in the baseline deployment; do not add delete/clear actions unless separately designed and approved.
+- [ ] **Analyze and solve the Vite chunk-size warning.** `npm run build` warns that a chunk is
+  larger than 500 kB after minification in both frontends: `curator-frontend` ships one
+  1,336 kB JS chunk (383 kB gzip), `graphexplorer-frontend` one 2,112 kB chunk (651 kB gzip).
+  Find what fills each chunk, then split it (dynamic `import()` for heavy views,
+  `build.rollupOptions.output.manualChunks` for large dependencies) rather than raising
+  `build.chunkSizeWarningLimit`.
 
 ---
 
@@ -69,8 +67,8 @@ on it; where an open task builds on something already shipped, that context is n
 
 - [ ] **REQUIRES BRAINSTORM + USER APPROVAL — separate the reference data from the records.**
   Today one Oxigraph store, on one volume, holds both the data that rarely changes (the
-  schema, the controlled vocabulary, Glottolog and any other external vocabulary such as
-  LRMoo) and the records curators edit. So wiping the records means wiping everything and
+  schema, the controlled vocabulary, Glottolog, and any external ontology loaded later such as
+  LRMoo: none is loaded today, and SHACL validation runs RDFS inference without them) and the records curators edit. So wiping the records means wiping everything and
   reloading it all: after a live-suite run, a reset (`RESET_DATA_ON_STARTUP` erases every
   graph) or a fresh install, the reseed takes over 90 s. Goal: the reference data is loaded
   once and kept, the records can be wiped on their own, and a schema change replaces only
@@ -98,6 +96,27 @@ Changes that touch only the SHACL shapes or the RDF model are tracked in the
 schema repository, where this repository's `schema/rfdb_schema.ttl` comes from. Items here need work
 in this repository too.
 
+- [ ] **Migrate the deployed data to the 3.1.0 model.** The deployed store drifted from the model
+  long before 3.x, so start by exporting it and validating it against
+  `schema/rfdb_schema_no_recursion.ttl` to size the job.
+  Known gaps: places need exactly one level (`core:City`, `core:PhysicalSite` for venues, …);
+  subjects typed `cidoc:E89_Propositional_Object` become `source:Subject`, `skos:Concept` in
+  `rfdb:SubjectScheme`; donors need `foaf:Agent` plus exactly one of Person/Organization; works
+  linked from an Expression or Performance need both `lrmoo:F1_Work` and `mm:MusicEntity`; every
+  `lrmoo:F1_Work` needs exactly one title; Agent Roles carry only declared properties; every
+  subject, role and source type the curator created needs `skos:Concept` and its scheme
+  (`rfdb:SubjectScheme`, `rfdb:RoleTypeScheme`, `rfdb:DocumentTypeScheme`). Back up
+  first and count each change with a `SELECT` before writing.
+
+- [ ] **Links that state several classes, in the class-only fallback.** A link field picks its
+  candidates from the form its `sh:node` names, which is the intended path; every link in the
+  rfdb schema names one. Only a link without `sh:node` falls back to its `sh:class`, and the
+  field descriptor's `nodeClass` holds one class: with `sh:class lrmoo:F1_Work, mm:MusicEntity`
+  it carries whichever rdflib returns first (`graph.value` in `_extract_property`,
+  [schema_extractor.py](rfdb-core/rfdb_core/schema_extractor.py)). Such a fallback picker would
+  also offer records that have only one of the classes, and saving one fails validation. Fix
+  when a schema needs it: add every class to the descriptor (e.g. `nodeClasses`) and have the
+  fallback search match all of them. Validation is not affected; it reads the schema.
 - [ ] Complete the shape-role policy for nested shapes and helper records (see [architecture.md](docs/architecture.md#shape-role-policy)).
 - [ ] Check bridge-node removal and the rollback of a failed write against Oxigraph. `tests/curator/test_agent_role_nested.py` covers them on an rdflib-backed store double; the live suite covers adding, editing in place and deleting, not these two.
 - [ ] Improve JSON-LD handling for nested forms and repeated multilingual values.
@@ -140,7 +159,7 @@ in this repository too.
   scheduler? on-demand CLI? both?); where snapshots land (local volume vs. a dedicated Garage
   bucket); whether it doubles as the backup/restore path; and a matching import/restore counterpart.
 - [ ] Audit trail / change history.
-- [ ] Pre-flight check: validate the SHACL shapes for consistency before the server starts, rejecting unsupported features/paradigms (e.g. shapes without a `targetClass`).
+- [ ] Pre-flight check: validate the SHACL shapes for consistency before the server starts, rejecting unsupported features/paradigms (e.g. shapes without a `targetClass`). Already rejected at load: conflicting `sh:declare` prefixes, more than one `owl:versionInfo`, and a cycle of shape-level `sh:node`.
 
 ### Platform & future
 
@@ -208,6 +227,20 @@ in this repository too.
 > and a warning — treat that header as a signal the cleanup run below is overdue. The first two
 > items below cover production deployment and operation.
 
+- [ ] **NEXT — Garage v2.4.1 → v2.6.0 (Dependabot PR #23).** Release notes read
+  ([v2.5.0](https://github.com/deuxfleurs-org/garage/releases/tag/v2.5.0),
+  [v2.6.0](https://github.com/deuxfleurs-org/garage/releases/tag/v2.6.0)); nothing in them
+  touches how RFDB uses Garage:
+  - Bucket lifecycle endpoints now need an owner key (breaking in v2.5.0): unused here.
+  - Quota check added to CopyObject, which the promotion to `registered/` uses: no quota is set.
+  - Optional new `garage.toml` endpoint key and an admin web interface: neither needed for one
+    node with no `[admin]` section.
+  - **No downgrade:** a node that has run v2.5.0 or later must not go back to v2.4.1. Only dev
+    volumes are affected while production Garage is not deployed; once it is, back up its
+    volumes before any Garage upgrade.
+
+  Left before merging: on the dev stack with the new image, upload a scan, promote it by
+  saving a record that references it, and download it from the data explorer.
 - [ ] **OPERATIONAL — run the file-storage cleanup periodically:** `docker compose exec curator-backend python scripts/cleanup_files.py` (add `--dry-run` to preview). Purges abandoned staged uploads (>24h), unreferenced registered files (>24h grace), and orphaned digital-copy nodes. The Data Context Panel "File storage" section shows when counts grow.
 - [x] **DONE — production digital-copy storage.** `garage` is in [docker-compose.prod.yml](docker-compose.prod.yml) on the `internal` network only (never on `edge`), with `read_only`, `no-new-privileges` and tmpfs hardening; [proxy/Caddyfile](proxy/Caddyfile) sets `request_body max_size {$RFDB_MAX_UPLOAD}` on the curator prefix, which is the only prefix that accepts uploads; the S3 wiring reaches both backends from one YAML anchor. Documented in [deployment.md](docs/deployment.md#production-deployment) (topology table + runbook). **Not yet deployed anywhere** — see the status note at that heading.
 - [ ] **FUTURE — scale the production deployment.** The curator runs one uvicorn worker
@@ -231,20 +264,24 @@ in this repository too.
   `tests/core/test_triplestore_contract.py` and `tests/curator/test_validation_merge_planner.py`
   only open a TCP connection, once: share one helper that checks `/health`, as the live
   suite's fixture now does. App-import helpers are repeated in four files; a per-suite
-  fixture would do. The docstring of `tests/curator/test_seeder.py` lists only the
-  `VOCAB_PATH` cases, though the file also tests `bootstrap_store`.
+  fixture would do.
 - [ ] **Review the documentation: content, coherence, structure and style.** `README.md` and
   `docs/` (seven files). Check every statement against the code, remove what is said twice
   (one home, links elsewhere), make the files agree with each other and with
   `.agent-defs/`, and give each a clear scope. Apply `.agent-defs/language.md` throughout:
-  it holds for every published text, and the docs still carry 124 em dashes.
+  it holds for every published text, and the docs still carry over a hundred em dashes.
 - [ ] **DECIDE — how code and tests get their settings.** Each service builds one settings
-  object when `core/config.py` is imported, and 15 modules import it directly. Tests override
+  object when `core/config.py` is imported, and 13 modules import it directly. Tests override
   it by patching that object or by dropping `core.config` from `sys.modules` and re-importing,
   so results can depend on import order. Reconsider passing settings in (for example
   FastAPI's cached `get_settings()` with `Depends`, swapped in tests through
   `app.dependency_overrides`), refactor the tests to match, and record the practice in the
   rules (`python-package.md`, configuration).
+- [ ] **DECIDE — a code formatter for the frontends.** The Python side is formatted by
+  `ruff format`; the two frontends have only ESLint, so layout is kept by hand. Weigh adding
+  Prettier (run in the containers, checked in CI and pre-commit): one consistent style and no
+  layout review, against a new dev dependency, a first run that reformats many files in one
+  commit, and overlap with ESLint's style rules (`eslint-config-prettier` would be needed).
 - [ ] Investigate what dominates build/deploy time (backend especially) and whether it can be sped up.
 - [ ] Set up automated release to GitHub Releases and the GitHub package registry.
 - [ ] Verify versioning and commit tagging work with GitHub Actions (automatic release from tagged commits).

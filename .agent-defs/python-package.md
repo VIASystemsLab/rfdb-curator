@@ -18,11 +18,14 @@ Run the commands under Checks in `repo-specific.md`, and still reason about
 correctness explicitly rather than treating green as proof. Say plainly when a
 change is unverified.
 
-When writing them for a uv project, run each tool with `uv run --offline`: it
-stops a moved lockfile from turning a test run into a download. If one fails
-for a missing package, ask before syncing. In a uv workspace, where the root
+When writing them for a uv project, run each tool with
+`uv run --offline --no-sync`. `--offline` stops a moved lockfile from turning a
+test run into a download. `--no-sync` stops uv from deleting and recreating
+`.venv` when it judges it out of date, which `--offline` alone does not
+prevent. If one fails for a missing package or a stale environment, ask before
+running `uv sync`. In a uv workspace, where the root
 `pyproject.toml` has a `[tool.uv.workspace]` table, run the tests per member,
-`uv run --offline --directory <member> pytest -q`: pytest run from the root
+`uv run --offline --no-sync --directory <member> pytest -q`: pytest run from the root
 collects every member under one rootdir, and two members shipping the same
 top-level package name shadow each other.
 

@@ -18,18 +18,33 @@ produces structured descriptors that drive two things:
 
 Polymorphic type selection
 --------------------------
-A shape may declare ``sh:or`` directly on the shape node, with every branch a
-single ``sh:class`` constraint (e.g. ``ContributorShape``: Person | Organization
-under ``sh:targetClass foaf:Agent``). ``_extract_type_options()`` detects this
-pattern and returns it as ``typeOptions``, so the frontend can offer a "which
-concrete type is this?" selector at creation time. The chosen value is emitted
-alongside ``targetClass`` in the entity's ``@type`` array — ``targetClass`` alone
-never satisfies the ``sh:or`` constraint, and it must stay in ``@type`` too so
-entity-listing queries (which match ``targetClassUri`` exactly) keep finding it.
+A shape may declare ``sh:xone`` (exactly one) or ``sh:or`` (at least one)
+directly on the shape node, with every branch a single ``sh:class`` constraint:
+a choice of concrete type under a more general ``sh:targetClass``.
+``_extract_type_options()`` detects this pattern and returns it as
+``typeOptions``, so the frontend can offer a required "which concrete type is
+this?" selector. The chosen value is emitted alongside ``targetClass`` in the
+entity's ``@type`` array — ``targetClass`` alone never satisfies the constraint,
+and it must stay in ``@type`` too so entity-listing queries (which match
+``targetClassUri`` exactly) keep finding it. The form writes one choice, which
+satisfies either operator.
+
+Inherited fields
+----------------
+A ``sh:node`` on the NodeShape itself (not inside a property shape) names a
+parent shape whose constraints also apply to every focus node of this one, so
+its property shapes are this shape's fields too. ``_property_nodes()`` merges
+them, followed transitively, parent fields first, and every reader of a shape's
+fields (the descriptor's ``properties``, the shape role) uses the merged set.
+A cycle of node-level ``sh:node`` is rejected at load. A ``sh:node`` inside a
+property shape is different: it names the linked record's form and adds no field.
+``targetClass`` and the additional types (``sh:class`` on the shape) are never
+inherited.
 
 Shape roles
 -----------
-Every NodeShape is classified into one of two roles by ``_infer_shape_role()``:
+Every NodeShape is classified into one of two roles by ``_infer_shape_role()``,
+on its merged fields:
 
   ``standalone-entity``
       The shape has an ``rdfs:label`` property — it models a first-class named
@@ -59,6 +74,9 @@ The resolution runs in priority order:
   ``lang-string-list`` lang-string + maxCount absent or > 1  (post-processing step)
   ``file-list``       sh:node whose shape targets schema:DigitalDocument
                       (post-processing step)
+  ``fixed``           sh:hasValue: a value the record always carries, shown
+                      read-only and written on every save (post-processing
+                      step; the value is the descriptor's ``fixedValue``)
 
 The ``lang-string-list`` and ``file-list`` overrides are applied as post-processing
 steps in ``_extract_property()`` after the base type is resolved, so
@@ -74,7 +92,7 @@ match dirty fields against ``record.triples[].predicate`` when building the
 
 Caching
 -------
-Parsed shapes are cached in ``_cache`` after the first access.  The schema file
+Parsed shapes are built once, at construction, and cached in ``_cache``.  The schema file
 is read exactly once per process lifetime.  To pick up schema changes a process
 restart is required.
 """
@@ -90,6 +108,9 @@ from rdflib.namespace import OWL, RDF, RDFS, SH, XSD
 
 from rfdb_core.prefixes import declared_prefixes
 from rfdb_core.vocab import SCHEMA_DIGITAL_DOCUMENT as _SCHEMA_DIGITAL_DOCUMENT
+
+# SHACL's non-validating properties: annotations, not constraints.
+_SH_ANNOTATIONS = frozenset({SH.name, SH.description, SH.order, SH.group, SH.message})
 
 
 def _english_first(literals: list[Literal]) -> Literal | None:
@@ -187,6 +208,9 @@ class SchemaExtractor:
         # The schema's own release (owl:versionInfo), or None if it states none.
         self.version: str | None = _declared_version(self.graph)
         self._cache: dict[str, dict[str, Any]] | None = None
+        # Build the registry now, so a malformed schema (a cycle of node-level
+        # sh:node) fails at load rather than on the first request.
+        self._shapes()
 
     # ------------------------------------------------------------------
     # Public API
@@ -234,6 +258,24 @@ class SchemaExtractor:
                 self._cache[str(shape_uri)] = self._extract_shape(shape_uri)
         return self._cache
 
+    def _property_nodes(self, shape_uri: URIRef, _path: tuple[URIRef, ...] = ()) -> list:
+        """A shape's property shapes, inherited ones included, parent fields first.
+
+        Follows every node-level ``sh:node`` transitively. A parent reached by two
+        routes contributes its fields once.
+
+        Raises:
+            ValueError: the node-level ``sh:node`` links form a cycle.
+        """
+        if shape_uri in _path:
+            chain = " -> ".join(str(s) for s in (*_path, shape_uri))
+            raise ValueError(f"Cycle of node-level sh:node in the schema: {chain}")
+        nodes: list = []
+        for parent in sorted(self.graph.objects(shape_uri, SH.node)):
+            nodes.extend(self._property_nodes(parent, (*_path, shape_uri)))
+        nodes.extend(self.graph.objects(shape_uri, SH.property))
+        return list(dict.fromkeys(nodes))
+
     def _extract_shape(self, shape_uri: URIRef) -> dict[str, Any]:
         """Extract all relevant metadata for a single NodeShape."""
         g = self.graph
@@ -249,18 +291,17 @@ class SchemaExtractor:
             if (curie := _curie(klass, self._namespaces)) is not None
         ]
 
-        # Collect polymorphic type alternatives from a shape-level sh:or whose
-        # every branch is a single sh:class constraint (e.g. ContributorShape:
-        # sh:or ( [sh:class foaf:Person] [sh:class foaf:Organization] ) ). The
-        # frontend uses this to offer a "which concrete type is this?" selector
-        # at creation time, since sh:targetClass alone is too generic to satisfy
-        # the sh:or constraint on its own.
+        # Collect concrete-type alternatives from a shape-level sh:xone or sh:or
+        # whose every branch is a single sh:class constraint, e.g.
+        # sh:xone ( [sh:class ex:A] [sh:class ex:B] ). The frontend offers them
+        # as a required "which concrete type is this?" selector, since
+        # sh:targetClass alone is too generic to satisfy the constraint.
         type_options = self._extract_type_options(shape_uri)
 
         # Extract and filter out None results from property extraction
         properties = [
             prop
-            for prop_node in g.objects(shape_uri, SH.property)
+            for prop_node in self._property_nodes(shape_uri)
             if (prop := self._extract_property(prop_node)) is not None
         ]
 
@@ -277,28 +318,40 @@ class SchemaExtractor:
         }
 
     def _extract_type_options(self, shape_uri: URIRef) -> list[dict[str, str]]:
-        """Return concrete-type choices from a shape-level sh:or/sh:class alternation.
+        """Return concrete-type choices from a shape-level sh:xone or sh:or of classes.
 
-        Only matches when every branch of the sh:or list is exactly one
-        sh:class constraint (no other constraint components). Returns an
-        empty list for shapes without this pattern, or for property-level
-        sh:or (e.g. datatype alternation), which this never inspects.
+        ``sh:xone`` is read first, then ``sh:or``. Only matches when every branch
+        states exactly one sh:class and no other constraint; annotations on a
+        branch (``rdfs:label``, the non-validating ``sh:name`` and the like) do
+        not change what it is. Returns an empty list for shapes without this
+        pattern, or for property-level sh:or (e.g. datatype alternation), which
+        this never inspects.
+
+        Each option's label is the branch's ``rdfs:label``, English first, else
+        the class's prefixed name (``core:City``).
         """
         g = self.graph
-        or_list_head = g.value(shape_uri, SH["or"])
-        if or_list_head is None:
+        list_head = g.value(shape_uri, SH.xone) or g.value(shape_uri, SH["or"])
+        if list_head is None:
             return []
 
         options: list[dict[str, str]] = []
-        for branch in Collection(g, or_list_head):
-            branch_triples = list(g.predicate_objects(branch))
-            classes = [o for p, o in branch_triples if p == SH["class"]]
-            if len(branch_triples) != 1 or len(classes) != 1:
+        for branch in Collection(g, list_head):
+            classes = list(g.objects(branch, SH["class"]))
+            constraints = [
+                p
+                for p in g.predicates(branch)
+                if str(p).startswith(str(SH)) and p != SH["class"] and p not in _SH_ANNOTATIONS
+            ]
+            if len(classes) != 1 or constraints:
                 return []
             curie = _curie(classes[0], self._namespaces)
             if curie is None:
                 return []
-            options.append({"value": curie, "label": curie.split(":")[-1]})
+            label = _english_first(
+                [o for o in g.objects(branch, RDFS.label) if isinstance(o, Literal)]
+            )
+            options.append({"value": curie, "label": str(label) if label else curie})
         return options
 
     def _extract_property(self, prop_node: BNode | URIRef) -> dict[str, Any] | None:
@@ -336,6 +389,7 @@ class SchemaExtractor:
         klass = g.value(prop_node, SH["class"])
         node = g.value(prop_node, SH.node)
         pattern = g.value(prop_node, SH.pattern)
+        has_value = g.value(prop_node, SH.hasValue)
 
         # Collect sh:in enumeration values
         in_values: list[str] = []
@@ -380,6 +434,13 @@ class SchemaExtractor:
         ):
             field_type = "file-list"
 
+        # Step 4: a property with sh:hasValue is a fixed value the record always
+        # carries (e.g. skos:inScheme of a concept scheme): the form shows it
+        # read-only and writes it on every save, never as user input.
+        fixed_value = self._fixed_value(has_value)
+        if fixed_value is not None:
+            field_type = "fixed"
+
         datatype_uris = [str(datatype)] if datatype else []
         datatype_uris.extend(str(dt) for dt in datatype_options)
         has_lang_string = str(RDF.langString) in datatype_uris
@@ -411,7 +472,25 @@ class SchemaExtractor:
             "maxCount": int(max_count) if max_count is not None else None,  # None means unbounded
             "pattern": str(pattern) if pattern else None,
             "in": in_values,
+            "fixedValue": fixed_value,
         }
+
+    def _fixed_value(self, value: URIRef | BNode | Literal | None) -> dict[str, str] | None:
+        """The JSON-LD value of an ``sh:hasValue``, or None without one.
+
+        An IRI becomes ``{"@id": curie}``; a literal ``{"@value": …}`` with its
+        ``@language`` or ``@type``. A blank node cannot be a fixed value.
+        """
+        if isinstance(value, URIRef):
+            return {"@id": _curie(value, self._namespaces) or str(value)}
+        if isinstance(value, Literal):
+            fixed = {"@value": str(value)}
+            if value.language:
+                fixed["@language"] = value.language
+            elif value.datatype and value.datatype != XSD.string:
+                fixed["@type"] = _curie(value.datatype, self._namespaces) or str(value.datatype)
+            return fixed
+        return None
 
     def _preferred_label(self, shape_uri: URIRef) -> Literal | None:
         """Return the best available label for a shape, preferring English.
@@ -434,11 +513,11 @@ class SchemaExtractor:
     def _infer_shape_role(self, shape_uri: URIRef) -> str:
         """Classify a shape as 'standalone-entity' or 'helper-bridge'.
 
-        Policy: a shape that declares an rdfs:label property is a standalone entity
-        (it has its own identity and label).  A shape without rdfs:label is a
-        helper/bridge node that only exists to connect other entities.
+        Policy: a shape with an rdfs:label property, its own or inherited, is a
+        standalone entity (it has its own identity and label).  A shape without
+        rdfs:label is a helper/bridge node that only exists to connect other entities.
         """
-        for prop_node in self.graph.objects(shape_uri, SH.property):
+        for prop_node in self._property_nodes(shape_uri):
             path = self.graph.value(prop_node, SH.path)
             if path == RDFS.label:
                 return "standalone-entity"

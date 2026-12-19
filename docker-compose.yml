@@ -189,6 +189,10 @@ services:
       OXIGRAPH_LOAD_TIMEOUT: "${OXIGRAPH_LOAD_TIMEOUT:-300}"
       # Paths inside the container, mapped by the volumes block below.
       SCHEMA_PATH: "${SCHEMA_PATH:-/app/schema/rfdb_schema.ttl}"
+      # Saves are validated against the schema's derived copy (same release, no
+      # recursive sh:node). A fork that changes SCHEMA_PATH sets this too, or
+      # empties it to validate against SCHEMA_PATH; a mismatch stops startup.
+      VALIDATION_SCHEMA_PATH: "${VALIDATION_SCHEMA_PATH-/app/schema/rfdb_schema_no_recursion.ttl}"
       VOCAB_PATH: '${VOCAB_PATH:-["/app/data/rfdb_vocab.ttl", "/app/data/glottolog_language.ttl"]}'
       DATA_PATH: "${DATA_PATH:-/app/data/rfdb_data.ttl}"
       # Set true only when you want a full store wipe on restart (dev/test).

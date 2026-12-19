@@ -13,6 +13,7 @@
  *                      or a <UriList> when the property allows several values
  *   lang-string      - text + language dropdown; stored as {__value, __lang}
  *   lang-string-list - one text + language row per value (<LangStringList>)
+ *   fixed            - read-only value from sh:hasValue; buildJsonLdEntity writes it
  *   default          - plain text input
  *
  * Fields flagged `longText` by the backend (their predicate is in the
@@ -64,6 +65,20 @@ export default function FormField({ field, allShapes, register, control }) {
       {description && <span className="field-description">{description}</span>}
     </label>
   )
+
+  // ── Fixed value / sh:hasValue ──────────────────────────────────
+  // Not a form input: the schema fixes the value, so it is shown, never edited.
+  if (type === 'fixed') {
+    const fixed = field.fixedValue ?? {}
+    return (
+      <div className="field-group">
+        {label}
+        <output className="field-fixed mono" id={path}>
+          {fixed['@id'] ?? fixed['@value'] ?? ''}
+        </output>
+      </div>
+    )
+  }
 
   // ── LangStringList ─────────────────────────────────────────────
   if (type === 'lang-string-list') {

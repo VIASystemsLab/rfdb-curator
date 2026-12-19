@@ -85,7 +85,7 @@ def test_api_write_accepts_place_plain_label_and_multiple_same_as() -> None:
                 "owl": "http://www.w3.org/2002/07/owl#",
                 "rdfs": "http://www.w3.org/2000/01/rdf-schema#",
             },
-            "@type": "core:Place",
+            "@type": ["core:Place", "core:City"],
             "rdfs:label": {"@value": "API Place"},
             "owl:sameAs": [
                 {"@id": "https://example.org/place/1"},

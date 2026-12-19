@@ -45,3 +45,10 @@ Adding, renaming or removing a module updates its table in the same change.
 A fresh clone then has neither the files nor the exclusion: before creating any of them, add the three to `.git/info/exclude`, then check with `git check-ignore -v .temp/ CLAUDE.md .claude/`.
 `CLAUDE.md` and `.claude/` hold machine-local harness configuration, such as the permission rules that mechanically back the rules above.
 Nothing in them is part of the project, and nothing in them may contradict `.agent-defs/`.
+
+## This repository
+
+The rules of this repository that every agent follows, including one that reads only this file: pointers to its own documents, and one-line rules.
+The full rules belong in `.agent-defs/repo-specific.md` or in those documents.
+This section runs to the end of the file, and is this repository's own: updates to the shared rules keep it as it is.
+After each update, check it against the rules the update changed, and put every contradiction to the user to resolve.

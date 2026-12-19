@@ -1,8 +1,8 @@
 """FastAPI application entrypoint for the RossijskijFeatrDB data-entry backend.
 
 Startup sequence (lifespan context manager):
-  1. Parse ``schema/rfdb_schema.ttl`` into a ``SchemaExtractor`` and a
-     ``ShaclValidator`` (both read the same file; see note in lifespan).
+  1. Parse ``SCHEMA_PATH`` into a ``SchemaExtractor``, and ``VALIDATION_SCHEMA_PATH``
+     (else ``SCHEMA_PATH``) into a ``ShaclValidator``; see note in lifespan.
   2. Build a ``TripleStore`` via ``build_triplestore(settings)`` (Oxigraph today).
   3. Optionally call ``TripleStore.clear_store()`` when ``reset_data_on_startup``
      is ``true`` — wipes all named graphs and the default graph before seeding.
@@ -47,7 +47,7 @@ from api.shapes import router as shapes_router
 from api.validate import router as validate_router
 from core.config import settings
 from core.seeder import bootstrap_store
-from core.shacl_validator import ShaclValidator
+from core.shacl_validator import ShaclValidator, schema_identity
 from core.validation_merge import build_shape_dep_graph
 from rfdb_core.app_factory import configure_app
 from rfdb_core.file_storage import build_storage
@@ -86,9 +86,9 @@ async def lifespan(app: FastAPI):
     Steps
     -----
     1. Build the in-memory SHACL index (``SchemaExtractor``) and validator
-       (``ShaclValidator``).  Both parse ``settings.schema_path`` independently;
-       this is a known redundancy that can be eliminated by passing a pre-parsed
-       rdflib ``Graph`` to ``ShaclValidator`` once the interface supports it.
+       (``ShaclValidator``).  The validator parses ``validation_schema_path``
+       when set, else ``schema_path``; both files must state the same ontology
+       and version, or startup fails.
     2. Build the ``TripleStore`` and the object-storage client.
     3. Hand off to ``bootstrap_store()``, which polls the store until it
        responds, wipes it when ``reset_data_on_startup`` is ``True`` (any
@@ -105,7 +105,18 @@ async def lifespan(app: FastAPI):
             settings.schema_path, settings.long_text_predicates, settings.external_id_links
         )
         app.state.shape_dep_graph = build_shape_dep_graph(app.state.schema_extractor)
-        app.state.shacl_validator = ShaclValidator(settings.schema_path)
+        validation_path = settings.validation_schema_path or settings.schema_path
+        app.state.shacl_validator = ShaclValidator(validation_path)
+        form_identity = schema_identity(app.state.schema_extractor.graph)
+        if app.state.shacl_validator.identity != form_identity:
+            # A fork that changes SCHEMA_PATH alone would otherwise validate its
+            # records against another schema without a word.
+            raise RuntimeError(
+                f"VALIDATION_SCHEMA_PATH '{validation_path}' does not state the same "
+                f"owl:Ontology and owl:versionInfo as SCHEMA_PATH '{settings.schema_path}'. "
+                "Point it at the validation copy of the same schema release, or leave "
+                "it empty to validate against SCHEMA_PATH."
+            )
     except BadSyntax as exc:
         logger.error(
             "Invalid Turtle syntax in schema '%s'. Details: %s",
@@ -115,9 +126,10 @@ async def lifespan(app: FastAPI):
         )
         raise
     logger.info(
-        "Schema loaded from '%s' (version %s).",
+        "Schema loaded from '%s' (version %s); saves validated against '%s'.",
         settings.schema_path,
         app.state.schema_extractor.version or "unknown",
+        settings.validation_schema_path or settings.schema_path,
     )
 
     # -- 2. Triplestore ----------------------------------------------------

@@ -1,0 +1,767 @@
+# Generated from schema/schema.ttl by scripts/derive_schema.py. Do not edit.
+
+@prefix cidoc: <http://www.cidoc-crm.org/cidoc-crm/> .
+@prefix core: <https://w3id.org/polifonia/ontology/core/> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix geo: <http://www.w3.org/2003/01/geo/wgs84_pos#> .
+@prefix lrmoo: <http://iflastandards.info/ns/lrm/lrmoo/> .
+@prefix mm: <https://w3id.org/polifonia/ontology/music-meta/> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix prism: <http://prismstandard.org/namespaces/basic/2.0/> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix rfdb: <https://rosfeatr.eu/rdf/data/> .
+@prefix rfdbs: <https://rosfeatr.eu/rdf/schema/> .
+@prefix schema: <http://schema.org/> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix source: <https://w3id.org/polifonia/ontology/source/> .
+@prefix wdt: <http://www.wikidata.org/prop/direct/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+rfdbs: a owl:Ontology ;
+    owl:versionIRI rfdbs:3.1.0 ;
+    owl:versionInfo "3.1.0" ;
+    sh:declare [ sh:namespace "http://www.cidoc-crm.org/cidoc-crm/"^^xsd:anyURI ;
+            sh:prefix "cidoc" ],
+        [ sh:namespace "http://www.w3.org/1999/02/22-rdf-syntax-ns#"^^xsd:anyURI ;
+            sh:prefix "rdf" ],
+        [ sh:namespace "http://www.w3.org/2000/01/rdf-schema#"^^xsd:anyURI ;
+            sh:prefix "rdfs" ],
+        [ sh:namespace "https://rosfeatr.eu/rdf/data/"^^xsd:anyURI ;
+            sh:prefix "rfdb" ],
+        [ sh:namespace "https://rosfeatr.eu/rdf/schema/"^^xsd:anyURI ;
+            sh:prefix "rfdbs" ],
+        [ sh:namespace "http://schema.org/"^^xsd:anyURI ;
+            sh:prefix "schema" ],
+        [ sh:namespace "http://www.w3.org/ns/shacl#"^^xsd:anyURI ;
+            sh:prefix "sh" ],
+        [ sh:namespace "http://www.w3.org/2004/02/skos/core#"^^xsd:anyURI ;
+            sh:prefix "skos" ],
+        [ sh:namespace "https://w3id.org/polifonia/ontology/source/"^^xsd:anyURI ;
+            sh:prefix "source" ],
+        [ sh:namespace "http://www.wikidata.org/prop/direct/"^^xsd:anyURI ;
+            sh:prefix "wdt" ],
+        [ sh:namespace "http://www.w3.org/2001/XMLSchema#"^^xsd:anyURI ;
+            sh:prefix "xsd" ],
+        [ sh:namespace "https://w3id.org/polifonia/ontology/core/"^^xsd:anyURI ;
+            sh:prefix "core" ],
+        [ sh:namespace "http://purl.org/dc/elements/1.1/"^^xsd:anyURI ;
+            sh:prefix "dc" ],
+        [ sh:namespace "http://creativecommons.org/ns#"^^xsd:anyURI ;
+            sh:prefix "cc" ],
+        [ sh:namespace "http://purl.org/vocab/vann/"^^xsd:anyURI ;
+            sh:prefix "vann" ],
+        [ sh:namespace "http://purl.org/ontology/bibo/"^^xsd:anyURI ;
+            sh:prefix "bibo" ],
+        [ sh:namespace "http://purl.org/dc/dcmitype/"^^xsd:anyURI ;
+            sh:prefix "dctype" ],
+        [ sh:namespace "http://purl.org/vocab/frbr/core#"^^xsd:anyURI ;
+            sh:prefix "frbr" ],
+        [ sh:namespace "http://www.w3.org/2003/01/geo/wgs84_pos#"^^xsd:anyURI ;
+            sh:prefix "geo" ],
+        [ sh:namespace "http://purl.org/linguistics/gold/"^^xsd:anyURI ;
+            sh:prefix "gold" ],
+        [ sh:namespace "http://iflastandards.info/ns/isbd/elements/"^^xsd:anyURI ;
+            sh:prefix "isbd" ],
+        [ sh:namespace "http://lexvo.org/ontology#"^^xsd:anyURI ;
+            sh:prefix "lexvo" ],
+        [ sh:namespace "http://purl.org/dc/terms/"^^xsd:anyURI ;
+            sh:prefix "dcterms" ],
+        [ sh:namespace "http://www.w3.org/2001/vcard-rdf/3.0#"^^xsd:anyURI ;
+            sh:prefix "vcard" ],
+        [ sh:namespace "http://rdfs.org/ns/void#"^^xsd:anyURI ;
+            sh:prefix "void" ],
+        [ sh:namespace "http://www.wikidata.org/entity/"^^xsd:anyURI ;
+            sh:prefix "wd" ],
+        [ sh:namespace "http://xmlns.com/foaf/0.1/"^^xsd:anyURI ;
+            sh:prefix "foaf" ],
+        [ sh:namespace "http://glottolog.org/resource/languoid/id/"^^xsd:anyURI ;
+            sh:prefix "glottolog" ],
+        [ sh:namespace "http://iflastandards.info/ns/lrm/lrmoo/"^^xsd:anyURI ;
+            sh:prefix "lrmoo" ],
+        [ sh:namespace "https://w3id.org/polifonia/ontology/music-meta/"^^xsd:anyURI ;
+            sh:prefix "mm" ],
+        [ sh:namespace "http://www.w3.org/2002/07/owl#"^^xsd:anyURI ;
+            sh:prefix "owl" ],
+        [ sh:namespace "http://prismstandard.org/namespaces/basic/2.0/"^^xsd:anyURI ;
+            sh:prefix "prism" ] .
+
+rfdbs:AgentRoleShape a sh:NodeShape ;
+    rdfs:label "Agent Role"@en,
+        "Ruolo agente"@it ;
+    sh:closed true ;
+    sh:description "A specific assignment of a role to a person, representing the participation of an agent in a creative or related activity."@en ;
+    sh:property [ sh:description "An agent role must have at least one rdf:type and core:AgentRole must be among them" ;
+            sh:hasValue core:AgentRole ;
+            sh:minCount 1 ;
+            sh:name "Type"@en,
+                "Tipo"@it ;
+            sh:path rdf:type ],
+        [ sh:class core:Person ;
+            sh:description "An agent role must reference exactly one person" ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:name "Person"@en,
+                "Persona"@it ;
+            sh:nodeKind sh:IRI ;
+            sh:path core:hasAgent ],
+        [ sh:class core:Role ;
+            sh:description "An agent role must reference exactly one role" ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:name "Role"@en,
+                "Ruolo"@it ;
+            sh:nodeKind sh:IRI ;
+            sh:path core:hasRole ] ;
+    sh:targetClass core:AgentRole .
+
+rfdbs:DigitalCopyShape a sh:NodeShape ;
+    rdfs:label "Digital copy"@en,
+        "Copia digitale"@it ;
+    sh:description "A digitised copy (PDF scan) of a source, with integrity and provenance metadata."@en ;
+    sh:property [ sh:datatype xsd:string ;
+            sh:description "Original filename of the uploaded PDF" ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:name "File name"@en,
+                "Nome del file"@it ;
+            sh:path schema:name ],
+        [ sh:description "MIME type; always application/pdf" ;
+            sh:hasValue "application/pdf" ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:name "Format"@en,
+                "Formato"@it ;
+            sh:path schema:encodingFormat ],
+        [ sh:datatype xsd:anyURI ;
+            sh:description "Stable backend-relative download path (/api/sources/{id}/files/{fileId})" ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:name "Download URL"@en,
+                "URL di download"@it ;
+            sh:path schema:contentUrl ],
+        [ sh:datatype xsd:integer ;
+            sh:description "File size in bytes" ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:name "File size (bytes)"@en,
+                "Dimensione del file (byte)"@it ;
+            sh:path schema:contentSize ],
+        [ sh:datatype xsd:string ;
+            sh:description "SHA-256 checksum of the file content (integrity / dedup)" ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:name "SHA-256 checksum"@en,
+                "Checksum SHA-256"@it ;
+            sh:path schema:sha256 ],
+        [ sh:datatype xsd:integer ;
+            sh:description "Page count (from pypdf); absent if the PDF could not be parsed" ;
+            sh:maxCount 1 ;
+            sh:minCount 0 ;
+            sh:name "Number of pages"@en,
+                "Numero di pagine"@it ;
+            sh:path schema:numberOfPages ] ;
+    sh:targetClass schema:DigitalDocument .
+
+rfdbs:DonorShape a sh:NodeShape ;
+    rdfs:label "Donor"@en,
+        "Donatore"@it ;
+    sh:description "A person or institution that donated or provided the digital copy of a source, linked from the source with dcterms:contributor. Kept structurally separate from core:Person and core:Organization." ;
+    sh:property [ sh:description "Donor's short name (person or organization)" ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:name "Short name"@en,
+                "Nome breve"@it ;
+            sh:or ( [ sh:datatype rdf:langString ] [ sh:datatype xsd:string ] ) ;
+            sh:path rdfs:label ],
+        [ sh:description "Donor's full name (person first last name or organization official expanded name)" ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:name "Full name"@en,
+                "Nome completo"@it ;
+            sh:or ( [ sh:datatype rdf:langString ] [ sh:datatype xsd:string ] ) ;
+            sh:path foaf:name ] ;
+    sh:targetClass foaf:Agent ;
+    sh:xone ( [ rdfs:label "Person"@en,
+                    "Persona"@it ;
+                sh:class foaf:Person ] [ rdfs:label "Organization"@en,
+                    "Organizzazione"@it ;
+                sh:class foaf:Organization ] ) .
+
+rfdbs:ExpressionShape a sh:NodeShape ;
+    rdfs:label "Expression"@en,
+        "Espressione"@it ;
+    sh:description "An Expression is a specific intellectual realization of a MusicalWork. For example, a Libretto is an Expression of an Opera (MusicalWork)."@en ;
+    sh:property [ sh:class core:AgentRole ;
+            sh:description "Agent roles for the expression: librettist (original/translator), arranger, etc." ;
+            sh:name "Persons and roles"@en,
+                "Persone e ruoli"@it ;
+            sh:nodeKind sh:IRI ;
+            sh:path core:hasAgentRole ],
+        [ sh:datatype xsd:string ;
+            sh:description "VIAF cluster ID (Wikidata P214) of the expression, e.g. a translation, stored as Wikidata stores it: the bare ID text, e.g. \"308534901\". The VIAF IRI is http://viaf.org/viaf/ followed by the ID, the formatter URI for RDF resource (P1921) Wikidata declares for P214." ;
+            sh:maxCount 1 ;
+            sh:minCount 0 ;
+            sh:name "VIAF ID"@en,
+                "Identificativo VIAF"@it ;
+            sh:path wdt:P214 ;
+            sh:pattern "^[1-9]([0-9]{1,8}|[0-9]{18,21})$" ],
+        [ sh:datatype xsd:string ;
+            sh:description "Optional free-text note for the expression" ;
+            sh:maxCount 1 ;
+            sh:name "Note"@en,
+                "Nota"@it ;
+            sh:path rdfs:comment ],
+        [ sh:description "An expression must have exactly one label" ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:name "Title"@en,
+                "Titolo"@it ;
+            sh:or ( [ sh:datatype rdf:langString ] [ sh:datatype xsd:string ] ) ;
+            sh:path rdfs:label ],
+        [ sh:class lrmoo:F1_Work,
+                mm:MusicEntity ;
+            sh:description "The Musical Work this expression is a component of (e.g. the opera a libretto belongs to). Inverse of cidoc:P148_has_component; gives a single child→parent link direction across the WEMI chain." ;
+            sh:maxCount 1 ;
+            sh:name "Musical work"@en,
+                "Opera musicale"@it ;
+            sh:nodeKind sh:IRI ;
+            sh:path cidoc:P148i_is_component_of ],
+        [ sh:class lrmoo:F2_Expression ;
+            sh:description "Source expression this one derives from, e.g. a translated libretto's R76 is derivative of the original-language libretto (LRMoo R76 is derivative of / has derivative)." ;
+            sh:maxCount 1 ;
+            sh:minCount 0 ;
+            sh:name "Derived from"@en,
+                "Derivata da"@it ;
+            sh:nodeKind sh:IRI ;
+            sh:path lrmoo:R76_is_derivative_of ],
+        [ sh:class dcterms:LinguisticSystem ;
+            sh:description "Language(s) of the expression's text, e.g., from glottolog.org as 'http://glottolog.org/resource/languoid/id/ital1282'. A translation is an Expression in another language, derived from the original with R76." ;
+            sh:name "Language"@en,
+                "Lingua"@it ;
+            sh:nodeKind sh:IRI ;
+            sh:path dcterms:language ],
+        [ sh:datatype rdf:langString ;
+            sh:description "Alternate names for the expression" ;
+            sh:name "Alternative titles"@en,
+                "Titoli alternativi"@it ;
+            sh:path skos:altLabel ] ;
+    sh:targetClass lrmoo:F2_Expression .
+
+rfdbs:HoldingOrganizationShape a sh:NodeShape ;
+    rdfs:label "Holding Organization"@en,
+        "Ente conservatore"@it ;
+    sh:description "An institution such as a library, archive, or museum that holds and preserves source documents and other materials."@en ;
+    sh:property [ sh:description "Organization name" ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:name "Name"@en,
+                "Nome"@it ;
+            sh:or ( [ sh:datatype rdf:langString ] [ sh:datatype xsd:string ] ) ;
+            sh:path rdfs:label ],
+        [ sh:datatype rdf:langString ;
+            sh:description "Alternate names for the organization (e.g., acronyms, translations)" ;
+            sh:name "Alternative names"@en,
+                "Nomi alternativi"@it ;
+            sh:path skos:altLabel ],
+        [ sh:description "External identifier for the organization (use to link to Wikidata)" ;
+            sh:minCount 0 ;
+            sh:name "External identifiers"@en,
+                "Identificativi esterni"@it ;
+            sh:nodeKind sh:IRI ;
+            sh:path owl:sameAs ],
+        [ sh:datatype xsd:string ;
+            sh:description "VIAF cluster ID (Wikidata P214), stored as Wikidata stores it: the bare ID text, e.g. \"100995617\". The VIAF IRI is http://viaf.org/viaf/ followed by the ID, the formatter URI for RDF resource (P1921) Wikidata declares for P214." ;
+            sh:maxCount 1 ;
+            sh:minCount 0 ;
+            sh:name "VIAF ID"@en,
+                "Identificativo VIAF"@it ;
+            sh:path wdt:P214 ;
+            sh:pattern "^[1-9]([0-9]{1,8}|[0-9]{18,21})$" ],
+        [ sh:datatype xsd:string ;
+            sh:description "RISM ID (Wikidata P5504), stored as Wikidata stores it: the record type and number, e.g. \"institutions/30002520\". The RISM page is https://rism.online/ followed by the ID, the formatter URL (P1630) Wikidata declares for P5504." ;
+            sh:maxCount 1 ;
+            sh:minCount 0 ;
+            sh:name "RISM ID"@en,
+                "Identificativo RISM"@it ;
+            sh:path wdt:P5504 ;
+            sh:pattern "^institutions/[0-9]+$" ],
+        [ sh:class core:Place ;
+            sh:description "Location of the organization" ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:name "Location"@en,
+                "Sede"@it ;
+            sh:nodeKind sh:IRI ;
+            sh:path core:hasPlace ] ;
+    sh:targetClass core:Organization .
+
+rfdbs:LanguageShape a sh:NodeShape ;
+    rdfs:label "Language"@en,
+        "Lingua"@it ;
+    sh:description "A language resource from a controlled vocabulary (e.g. Glottolog). Reference data: browse and select only."@en ;
+    sh:property [ sh:datatype rdf:langString ;
+            sh:description "Primary label for the language (e.g. 'Russian'@en)" ;
+            sh:minCount 1 ;
+            sh:name "Name"@en,
+                "Nome"@it ;
+            sh:path rdfs:label ],
+        [ sh:datatype rdf:langString ;
+            sh:description "Preferred label (skos:prefLabel), present in Glottolog data" ;
+            sh:name "Preferred name"@en,
+                "Nome preferito"@it ;
+            sh:path skos:prefLabel ] ;
+    sh:targetClass dcterms:LinguisticSystem .
+
+rfdbs:ManifestationShape a sh:NodeShape ;
+    rdfs:label "Manifestation"@en,
+        "Manifestazione"@it ;
+    sh:description "A Manifestation is the product type that embodies an Expression, this accomunates all phisical copies that are distinct Items."@en ;
+    sh:property [ sh:description "A manifestation must have exactly one label" ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:name "Title"@en,
+                "Titolo"@it ;
+            sh:or ( [ sh:datatype rdf:langString ] [ sh:datatype xsd:string ] ) ;
+            sh:path rdfs:label ],
+        [ sh:class lrmoo:F2_Expression ;
+            sh:description "A manifestation must embody exactly one expression" ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:name "Expression"@en,
+                "Espressione"@it ;
+            sh:nodeKind sh:IRI ;
+            sh:path lrmoo:R4_embodies ],
+        [ sh:description "Publication year or date of the manifestation, e.g., '1736'^^xsd:gYear" ;
+            sh:maxCount 1 ;
+            sh:name "Publication date"@en,
+                "Data di pubblicazione"@it ;
+            sh:or ( [ sh:datatype xsd:date ] [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] ) ;
+            sh:path prism:publicationDate ],
+        [ sh:datatype xsd:string ;
+            sh:description "Optional description of the manifestation" ;
+            sh:maxCount 1 ;
+            sh:name "Description"@en,
+                "Descrizione"@it ;
+            sh:path rdfs:comment ],
+        [ sh:datatype xsd:string ;
+            sh:description "RISM ID (Wikidata P5504) of the RISM source record describing this manifestation, print or manuscript, stored as Wikidata stores it: the record type and number, e.g. \"sources/990052516\". A RISM source record lists its exemplars beneath it; those correspond to Sources and go in the Source's rdfs:seeAlso. The RISM page is https://rism.online/ followed by the ID, the formatter URL (P1630) Wikidata declares for P5504." ;
+            sh:maxCount 1 ;
+            sh:minCount 0 ;
+            sh:name "RISM ID"@en,
+                "Identificativo RISM"@it ;
+            sh:path wdt:P5504 ;
+            sh:pattern "^sources/[0-9]+$" ] ;
+    sh:targetClass lrmoo:F3_Manifestation .
+
+rfdbs:MusicalWorkShape a sh:NodeShape ;
+    rdfs:label "Musical Work"@en,
+        "Opera musicale"@it ;
+    sh:class lrmoo:F1_Work ;
+    sh:description "A musical work such as an opera or composition. A work is the intellectual creation itself, distinct from its various expressions and manifestations."@en ;
+    sh:node rfdbs:WorkShape ;
+    sh:targetClass mm:MusicEntity .
+
+rfdbs:PerformanceShape a sh:NodeShape ;
+    rdfs:label "Performance"@en,
+        "Rappresentazione"@it ;
+    sh:description "A specific performance event (or run of performances) that performed a musical Work, e.g., an opera staged on a given date at a given theatre."@en ;
+    sh:property [ sh:description "A performance must have exactly one label" ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:name "Title"@en,
+                "Titolo"@it ;
+            sh:or ( [ sh:datatype rdf:langString ] [ sh:datatype xsd:string ] ) ;
+            sh:path rdfs:label ],
+        [ sh:class lrmoo:F1_Work,
+                mm:MusicEntity ;
+            sh:description "The Work performed (R80 performed / is performed in)" ;
+            sh:minCount 1 ;
+            sh:name "Work performed"@en,
+                "Opera rappresentata"@it ;
+            sh:nodeKind sh:IRI ;
+            sh:path lrmoo:R80_performed ],
+        [ sh:description "Date of the performance, e.g., '1734'^^xsd:gYear" ;
+            sh:maxCount 1 ;
+            sh:name "Date"@en,
+                "Data"@it ;
+            sh:or ( [ sh:datatype xsd:date ] [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] ) ;
+            sh:path dcterms:date ],
+        [ sh:class core:Place ;
+            sh:description "Venue of the performance, a core:PhysicalSite falling within its city, e.g., rfdb:Place_P3 (Teatro Regio Ducale, Milano)" ;
+            sh:maxCount 1 ;
+            sh:name "Place"@en,
+                "Luogo"@it ;
+            sh:nodeKind sh:IRI ;
+            sh:path core:hasPlace ],
+        [ sh:class core:AgentRole ;
+            sh:description "Agent roles for the performance: conductor, director, cast, etc." ;
+            sh:name "Persons and roles"@en,
+                "Persone e ruoli"@it ;
+            sh:nodeKind sh:IRI ;
+            sh:path core:hasAgentRole ],
+        [ sh:class lrmoo:F3_Manifestation ;
+            sh:description "STRONG claim: manifestation was created specifically for this performance (P19 was intended use of / was made for). Use when the printing itself was occasioned by this staging, e.g. a libretto edition whose title page names this specific production. Do not use when the manifestation predates or outlives this one occasion." ;
+            sh:name "Manifestation made for this performance"@en,
+                "Manifestazione realizzata per questa rappresentazione"@it ;
+            sh:nodeKind sh:IRI ;
+            sh:path cidoc:P19_was_intended_use_of ],
+        [ sh:class lrmoo:F3_Manifestation ;
+            sh:description "WEAK claim: manifestation was present/used at this performance (P16 used specific object / was used for), with no assertion about why it was printed. Use for a pre-existing or reused edition adopted for this staging, or whenever purpose-of-printing is unknown or unconfirmed. Safer default when evidence for intent is lacking." ;
+            sh:name "Manifestation used at this performance"@en,
+                "Manifestazione usata in questa rappresentazione"@it ;
+            sh:nodeKind sh:IRI ;
+            sh:path cidoc:P16_used_specific_object ],
+        [ sh:description "External identifier(s) for the performance/event, e.g. Corago ID such as https://corago.unibo.it/evento/0000376534" ;
+            sh:minCount 0 ;
+            sh:name "External identifiers"@en,
+                "Identificativi esterni"@it ;
+            sh:nodeKind sh:IRI ;
+            sh:path owl:sameAs ] ;
+    sh:targetClass lrmoo:F31_Performance .
+
+rfdbs:PersonShape a sh:NodeShape ;
+    rdfs:label "Person"@en,
+        "Persona"@it ;
+    sh:description "A person who may have various roles in cultural works, such as composer, librettist, arranger, or translator."@en ;
+    sh:property [ sh:description "A person must have exactly one label" ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:name "Name"@en,
+                "Nome"@it ;
+            sh:or ( [ sh:datatype rdf:langString ] [ sh:datatype xsd:string ] ) ;
+            sh:path rdfs:label ],
+        [ sh:datatype rdf:langString ;
+            sh:description "Alternate names for the person (e.g., pseudonyms, translated names)" ;
+            sh:name "Alternative names"@en,
+                "Nomi alternativi"@it ;
+            sh:path skos:altLabel ],
+        [ sh:description "External identifier for the person (use to link to Wikidata)" ;
+            sh:name "External identifiers"@en,
+                "Identificativi esterni"@it ;
+            sh:nodeKind sh:IRI ;
+            sh:path owl:sameAs ],
+        [ sh:datatype xsd:string ;
+            sh:description "VIAF cluster ID (Wikidata P214), stored as Wikidata stores it: the bare ID text, e.g. \"100995617\". The VIAF IRI is http://viaf.org/viaf/ followed by the ID, the formatter URI for RDF resource (P1921) Wikidata declares for P214." ;
+            sh:maxCount 1 ;
+            sh:minCount 0 ;
+            sh:name "VIAF ID"@en,
+                "Identificativo VIAF"@it ;
+            sh:path wdt:P214 ;
+            sh:pattern "^[1-9]([0-9]{1,8}|[0-9]{18,21})$" ],
+        [ sh:datatype xsd:string ;
+            sh:description "RISM ID (Wikidata P5504), stored as Wikidata stores it: the record type and number, e.g. \"people/1874\". The RISM page is https://rism.online/ followed by the ID, the formatter URL (P1630) Wikidata declares for P5504." ;
+            sh:maxCount 1 ;
+            sh:minCount 0 ;
+            sh:name "RISM ID"@en,
+                "Identificativo RISM"@it ;
+            sh:path wdt:P5504 ;
+            sh:pattern "^people/[0-9]+$" ] ;
+    sh:targetClass core:Person .
+
+rfdbs:PlaceShape a sh:NodeShape ;
+    rdfs:label "Place"@en,
+        "Luogo"@it ;
+    sh:description "A geographic location or place, which may be associated with various resources such as publication locations or organization locations."@en ;
+    sh:property [ sh:description "A place must have exactly one label" ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:name "Name"@en,
+                "Nome"@it ;
+            sh:or ( [ sh:datatype rdf:langString ] [ sh:datatype xsd:string ] ) ;
+            sh:path rdfs:label ],
+        [ sh:datatype rdf:langString ;
+            sh:description "Alternate names for the place (e.g., translations, historical names)" ;
+            sh:name "Alternative names"@en,
+                "Nomi alternativi"@it ;
+            sh:path skos:altLabel ],
+        [ sh:description "External identifier for the place (use to link to Wikidata)" ;
+            sh:minCount 0 ;
+            sh:name "External identifiers"@en,
+                "Identificativi esterni"@it ;
+            sh:nodeKind sh:IRI ;
+            sh:path owl:sameAs ],
+        [ sh:class core:Place ;
+            sh:description "The larger place this place lies within, e.g. a venue within its city" ;
+            sh:maxCount 1 ;
+            sh:name "Falls within"@en,
+                "Si trova in"@it ;
+            sh:nodeKind sh:IRI ;
+            sh:path cidoc:P89_falls_within ],
+        [ sh:datatype xsd:decimal ;
+            sh:description "WGS84 latitude in decimal degrees, positive north, e.g. 45.5" ;
+            sh:maxCount 1 ;
+            sh:maxInclusive 90 ;
+            sh:minInclusive -90 ;
+            sh:name "Latitude"@en,
+                "Latitudine"@it ;
+            sh:path geo:lat ],
+        [ sh:datatype xsd:decimal ;
+            sh:description "WGS84 longitude in decimal degrees, positive east, e.g. 9.2" ;
+            sh:maxCount 1 ;
+            sh:maxInclusive 180 ;
+            sh:minInclusive -180 ;
+            sh:name "Longitude"@en,
+                "Longitudine"@it ;
+            sh:path geo:long ] ;
+    sh:targetClass core:Place ;
+    sh:xone ( [ rdfs:label "Country"@en,
+                    "Stato"@it ;
+                sh:class core:Country ] [ rdfs:label "Region"@en,
+                    "Regione"@it ;
+                sh:class core:Region ] [ rdfs:label "Province"@en,
+                    "Provincia"@it ;
+                sh:class core:Province ] [ rdfs:label "City"@en,
+                    "Città"@it ;
+                sh:class core:City ] [ rdfs:label "District"@en,
+                    "Quartiere"@it ;
+                sh:class core:District ] [ rdfs:label "Street"@en,
+                    "Via"@it ;
+                sh:class core:Street ] [ rdfs:label "Building or site"@en,
+                    "Edificio o sito"@it ;
+                sh:class core:PhysicalSite ] ) .
+
+rfdbs:RoleShape a sh:NodeShape ;
+    rdfs:label "Role"@en,
+        "Ruolo"@it ;
+    sh:class skos:Concept ;
+    sh:description "A role or function that a person may play in relation to a work, such as composer, librettist, translator, arranger, etc. A concept typed core:Role and skos:Concept, in rfdb:RoleTypeScheme."@en ;
+    sh:property [ sh:description "A role must have exactly one label" ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:name "Name"@en,
+                "Nome"@it ;
+            sh:or ( [ sh:datatype rdf:langString ] [ sh:datatype xsd:string ] ) ;
+            sh:path rdfs:label ],
+        [ sh:datatype rdf:langString ;
+            sh:description "Alternate names for the role (e.g., translations)" ;
+            sh:name "Alternative names"@en,
+                "Nomi alternativi"@it ;
+            sh:path skos:altLabel ],
+        [ sh:description "The concept scheme of roles; every role is in it" ;
+            sh:hasValue rfdb:RoleTypeScheme ;
+            sh:name "Vocabulary"@en,
+                "Vocabolario"@it ;
+            sh:path skos:inScheme ] ;
+    sh:targetClass core:Role .
+
+rfdbs:SourceShape a sh:NodeShape ;
+    rdfs:label "Source"@en,
+        "Fonte"@it ;
+    sh:class lrmoo:F5_Item ;
+    sh:description "A particular physical copy of a document, such as a specific printed edition of a libretto, held by a library or archive. Items exemplify Manifestations."@en ;
+    sh:property [ sh:description "An item must have exactly one label (Titolo)" ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:name "Title"@en,
+                "Titolo"@it ;
+            sh:or ( [ sh:datatype rdf:langString ] [ sh:datatype xsd:string ] ) ;
+            sh:path rdfs:label ;
+            sh:uniqueLang true ],
+        [ sh:datatype rdf:langString ;
+            sh:description "Alternate names for the item" ;
+            sh:name "Alternative titles"@en,
+                "Titoli alternativi"@it ;
+            sh:path skos:altLabel ],
+        [ sh:description "Publication year or date (Anno), e.g., '1736'^^xsd:gYear" ;
+            sh:maxCount 1 ;
+            sh:name "Publication date"@en,
+                "Data di pubblicazione"@it ;
+            sh:or ( [ sh:datatype xsd:date ] [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] ) ;
+            sh:path prism:publicationDate ],
+        [ sh:class dcterms:LinguisticSystem ;
+            sh:description "Language(s) of the item (Lingua), e.g., from glottolog.org as 'http://glottolog.org/resource/languoid/id/russ1263" ;
+            sh:name "Language"@en,
+                "Lingua"@it ;
+            sh:nodeKind sh:IRI ;
+            sh:path dcterms:language ],
+        [ sh:class core:Place ;
+            sh:description "Place of publication as the imprint gives it, usually a core:City, e.g., rfdb:Place_P2 (Milano) for a libretto printed \"IN MILANO\"" ;
+            sh:maxCount 1 ;
+            sh:minCount 0 ;
+            sh:name "Place of publication"@en,
+                "Luogo di pubblicazione"@it ;
+            sh:nodeKind sh:IRI ;
+            sh:path core:hasPlace ],
+        [ sh:class core:Type ;
+            sh:description "Document type (Tipo documento), e.g., rfdb:PrintedLibretto for 'Libretto a stampa'" ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:name "Document type"@en,
+                "Tipo documento"@it ;
+            sh:nodeKind sh:IRI ;
+            sh:path core:hasType ],
+        [ sh:class core:Organization ;
+            sh:description "Owning institution (library/archive) for this copy" ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:name "Holding institution"@en,
+                "Ente conservatore"@it ;
+            sh:nodeKind sh:IRI ;
+            sh:path cidoc:P51_has_former_or_current_owner ],
+        [ sh:datatype xsd:string ;
+            sh:description "Shelfmark / call number for this copy" ;
+            sh:maxCount 1 ;
+            sh:minCount 0 ;
+            sh:name "Shelfmark"@en,
+                "Collocazione"@it ;
+            sh:path dcterms:identifier ],
+        [ sh:description "Fontespizio transcription (title-page text). May be repeated, e.g. one per title page; the language tag is optional." ;
+            sh:minCount 0 ;
+            sh:name "Title-page transcription"@en,
+                "Trascrizione del frontespizio"@it ;
+            sh:or ( [ sh:datatype rdf:langString ] [ sh:datatype xsd:string ] ) ;
+            sh:path core:text ],
+        [ sh:description "External references (Link): catalog links, etc. A RISM exemplar of this copy goes here as its holding IRI, exactly https://rism.online/sources/<number>/holdings/<number>; any other rism.online link is rejected. The RISM source ID itself belongs on the Manifestation (wdt:P5504)." ;
+            sh:message "A RISM link on a Source must be the IRI of a RISM exemplar (holding), exactly https://rism.online/sources/<number>/holdings/<number>, e.g. https://rism.online/sources/990052516/holdings/204680 (https, no trailing slash). A RISM source ID belongs on the Manifestation as wdt:P5504 \"sources/<number>\"; a RISM person or institution belongs on that Person or Holding Organization record." ;
+            sh:name "External links"@en,
+                "Link esterni"@it ;
+            sh:nodeKind sh:IRI ;
+            sh:or ( [ sh:not [ sh:pattern "^https?://(www\\.)?rism\\.online/" ] ] [ sh:pattern "^https://rism\\.online/sources/[0-9]+/holdings/[0-9]+$" ] ) ;
+            sh:path rdfs:seeAlso ],
+        [ sh:datatype xsd:string ;
+            sh:description "Additional free-text notes" ;
+            sh:maxCount 1 ;
+            sh:name "Notes"@en,
+                "Note"@it ;
+            sh:path rdfs:comment ],
+        [ sh:class lrmoo:F3_Manifestation ;
+            sh:description "A source (item) may exemplify a Manifestation (which embodies an Expression)" ;
+            sh:maxCount 1 ;
+            sh:minCount 0 ;
+            sh:name "Manifestation"@en,
+                "Manifestazione"@it ;
+            sh:nodeKind sh:IRI ;
+            sh:path lrmoo:R7_exemplifies ],
+        [ sh:class foaf:Agent ;
+            sh:description "Donor/provider of the digital copy of this source, when distinct from its physical owner (P51_has_former_or_current_owner)." ;
+            sh:maxCount 1 ;
+            sh:name "Digital copy donor"@en,
+                "Donatore della copia digitale"@it ;
+            sh:nodeKind sh:IRI ;
+            sh:path dcterms:contributor ],
+        [ sh:class schema:DigitalDocument ;
+            sh:description "Digitised copies (PDF scans) of this source (Copie digitali). Managed via the file-upload panel, not the generic form." ;
+            sh:minCount 0 ;
+            sh:name "Digital copies"@en,
+                "Copie digitali"@it ;
+            sh:nodeKind sh:IRI ;
+            sh:path cidoc:P138i_has_representation ] ;
+    sh:targetClass source:Source .
+
+rfdbs:SourceTypeShape a sh:NodeShape ;
+    rdfs:label "Source Type"@en,
+        "Tipo di fonte"@it ;
+    sh:class skos:Concept ;
+    sh:description "A categorization of source documents, such as 'Libretto a stampa' (printed libretto) or 'Score' (musical score). A concept typed core:Type and skos:Concept, in rfdb:DocumentTypeScheme."@en ;
+    sh:property [ sh:description "A type must have exactly one canonical label" ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:name "Name"@en,
+                "Nome"@it ;
+            sh:or ( [ sh:datatype rdf:langString ] [ sh:datatype xsd:string ] ) ;
+            sh:path rdfs:label ],
+        [ sh:datatype rdf:langString ;
+            sh:description "Alternate names for the type" ;
+            sh:name "Alternative names"@en,
+                "Nomi alternativi"@it ;
+            sh:path skos:altLabel ],
+        [ sh:datatype xsd:string ;
+            sh:description "Optional description of the type" ;
+            sh:maxCount 1 ;
+            sh:name "Description"@en,
+                "Descrizione"@it ;
+            sh:path rdfs:comment ],
+        [ sh:description "The concept scheme of document types; every source type is in it" ;
+            sh:hasValue rfdb:DocumentTypeScheme ;
+            sh:name "Vocabulary"@en,
+                "Vocabolario"@it ;
+            sh:path skos:inScheme ] ;
+    sh:targetClass core:Type .
+
+rfdbs:SubjectShape a sh:NodeShape ;
+    rdfs:label "Subject"@en,
+        "Soggetto"@it ;
+    sh:class skos:Concept ;
+    sh:description "A subject heading: what a work is about, such as a story, a theme, a character, a historical event or a real person. A concept typed source:Subject and skos:Concept, in rfdb:SubjectScheme."@en ;
+    sh:property [ sh:description "A subject must have exactly one label" ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:name "Name"@en,
+                "Nome"@it ;
+            sh:or ( [ sh:datatype rdf:langString ] [ sh:datatype xsd:string ] ) ;
+            sh:path rdfs:label ],
+        [ sh:datatype rdf:langString ;
+            sh:description "Alternate names for the subject" ;
+            sh:name "Alternative names"@en,
+                "Nomi alternativi"@it ;
+            sh:path skos:altLabel ],
+        [ sh:description "The concept scheme of subject headings; every subject is in it" ;
+            sh:hasValue rfdb:SubjectScheme ;
+            sh:name "Vocabulary"@en,
+                "Vocabolario"@it ;
+            sh:path skos:inScheme ] ;
+    sh:targetClass source:Subject .
+
+rfdbs:WorkShape a sh:NodeShape ;
+    rdfs:label "Work"@en,
+        "Opera"@it ;
+    sh:description "A work of any kind, musical or not: an opera, or a play or novel a libretto is based on. A work is the intellectual creation itself, distinct from its various expressions and manifestations."@en ;
+    sh:property [ sh:description "A work must have exactly one label" ;
+            sh:maxCount 1 ;
+            sh:minCount 1 ;
+            sh:name "Title"@en,
+                "Titolo"@it ;
+            sh:or ( [ sh:datatype rdf:langString ] [ sh:datatype xsd:string ] ) ;
+            sh:path rdfs:label ],
+        [ sh:datatype rdf:langString ;
+            sh:description "Alternate names for the work (e.g., translations, alternate titles)" ;
+            sh:name "Alternative titles"@en,
+                "Titoli alternativi"@it ;
+            sh:path skos:altLabel ],
+        [ sh:description "Year or date associated with the work, e.g., '1734'^^xsd:gYear" ;
+            sh:maxCount 1 ;
+            sh:name "Date"@en,
+                "Data"@it ;
+            sh:or ( [ sh:datatype xsd:date ] [ sh:datatype xsd:gYear ] [ sh:datatype xsd:gYearMonth ] ) ;
+            sh:path dcterms:date ],
+        [ sh:description "External identifiers (e.g., Wikidata, Corago ID). A VIAF ID goes in wdt:P214, not here." ;
+            sh:name "External identifiers"@en,
+                "Identificativi esterni"@it ;
+            sh:nodeKind sh:IRI ;
+            sh:path owl:sameAs ],
+        [ sh:datatype xsd:string ;
+            sh:description "VIAF cluster ID (Wikidata P214) of the work, stored as Wikidata stores it: the bare ID text, e.g. \"293925180\". The VIAF IRI is http://viaf.org/viaf/ followed by the ID, the formatter URI for RDF resource (P1921) Wikidata declares for P214." ;
+            sh:maxCount 1 ;
+            sh:minCount 0 ;
+            sh:name "VIAF ID"@en,
+                "Identificativo VIAF"@it ;
+            sh:path wdt:P214 ;
+            sh:pattern "^[1-9]([0-9]{1,8}|[0-9]{18,21})$" ],
+        [ sh:class source:Subject ;
+            sh:description "Subject(s) of the work, as headings from rfdb:SubjectScheme: stories, themes, characters, events, real people. A work the content is drawn from is linked with R2 or R68, not entered as a subject." ;
+            sh:name "Subjects"@en,
+                "Soggetti"@it ;
+            sh:nodeKind sh:IRI ;
+            sh:path cidoc:P129_is_about ],
+        [ sh:class core:AgentRole ;
+            sh:description "Agent roles for the work: author, composer, etc." ;
+            sh:name "Persons and roles"@en,
+                "Persone e ruoli"@it ;
+            sh:nodeKind sh:IRI ;
+            sh:path core:hasAgentRole ],
+        [ sh:class lrmoo:F1_Work ;
+            sh:description "Work whose content this work modifies, e.g. the play a libretto is based on (LRMoo R2 is derivative of / has derivative). Stored on the derived work." ;
+            sh:name "Based on"@en,
+                "È basato su"@it ;
+            sh:nodeKind sh:IRI ;
+            sh:path lrmoo:R2_is_derivative_of ],
+        [ sh:class lrmoo:F1_Work ;
+            sh:description "Work that served as a source of ideas for this work, without either being part of the other (LRMoo R68 is inspired by / is inspiration for). Weaker than R2. Stored on the derived work." ;
+            sh:name "Inspired by"@en,
+                "È ispirato a"@it ;
+            sh:nodeKind sh:IRI ;
+            sh:path lrmoo:R68_is_inspired_by ] ;
+    sh:targetClass lrmoo:F1_Work .

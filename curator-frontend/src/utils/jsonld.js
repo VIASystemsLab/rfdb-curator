@@ -18,6 +18,9 @@
  *   - `nested`           → inline node (AgentRole pattern): an existing one keeps its
  *                          `@id`, a new one has none and the backend names it
  *   - `file-list`        → inline schema:DigitalDocument nodes (FileField entries)
+ *   - `fixed`            → the shape's `sh:hasValue` (`field.fixedValue`), written on
+ *                          every save whatever the form holds; an `rdf:type` one is
+ *                          left to `@type`, which already carries the shape's classes
  *   - `text` / other     → plain string
  *
  * `buildJsonLdEntity()` is the only export; everything else is an internal helper.
@@ -302,10 +305,10 @@ export function buildJsonLdEntity(shape, fields, rawFormData) {
   if (shape?.targetClass) {
     const additionalTypes = shape.additionalTypes ?? []
     if (shape.typeOptions?.length > 0 && rawFormData.__typeChoice) {
-      // Polymorphic shape (shape-level sh:or/sh:class, e.g. ContributorShape):
-      // targetClass alone never satisfies the sh:or constraint, so the
-      // user-picked concrete type is asserted alongside it.
-      entity['@type'] = [shape.targetClass, rawFormData.__typeChoice]
+      // Type choice (shape-level sh:xone or sh:or of sh:class alternatives):
+      // targetClass alone never satisfies it, so the user-picked concrete
+      // type is asserted alongside targetClass and any additional types.
+      entity['@type'] = [shape.targetClass, ...additionalTypes, rawFormData.__typeChoice]
     } else {
       entity['@type'] =
         additionalTypes.length > 0 ? [shape.targetClass, ...additionalTypes] : shape.targetClass
@@ -313,6 +316,14 @@ export function buildJsonLdEntity(shape, fields, rawFormData) {
   }
 
   for (const field of fields) {
+    // Fixed value (sh:hasValue): always written, never taken from user input.
+    // devnote: top-level fields only. A helper node's fixed values are not written
+    // (its rdf:type comes from @type, a file node's format from the upload code);
+    // seed them in AnonymousEntityEditor's cards when a helper shape needs one.
+    if (field.type === 'fixed') {
+      if (field.fixedValue && field.path !== 'rdf:type') entity[field.path] = field.fixedValue
+      continue
+    }
     const rawValue = rawFormData[field.path]
     // --- LangStringList: uses field.pathUri (full IRI) as the JSON-LD key ---
     // All other field types use field.path (CURIE form, e.g. "rdfs:label") because

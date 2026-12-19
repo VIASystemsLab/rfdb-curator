@@ -23,6 +23,9 @@ import { compactIri } from '../utils/prefixes.js'
 import Icon from './Icon.jsx'
 import './ShapeRecordList.css'
 
+/** Pause after the last keystroke before searching. */
+const SEARCH_DEBOUNCE_MS = 250
+
 export default function ShapeRecordList({
   shape,
   selected,
@@ -37,17 +40,43 @@ export default function ShapeRecordList({
   const [loading, setLoading] = useState(false)
   const [deletingId, setDeletingId] = useState(null)
 
+  const [error, setError] = useState(null)
+
   useEffect(() => {
     if (!shape) return
+    // Ignore a response for an older shape, query or refresh, so a slow
+    // earlier search cannot land last; debounce typing so each keystroke
+    // does not fire a request.
+    let ignore = false
     setLoading(true)
-    apiClient
-      .listData(shape.id, { q: query })
-      .then((res) => {
-        setRecords(res.items ?? [])
-        setTotal(res.total ?? 0)
-      })
-      .catch(console.error)
-      .finally(() => setLoading(false))
+    const timer = setTimeout(
+      () => {
+        apiClient
+          .listData(shape.id, { q: query })
+          .then((res) => {
+            if (ignore) return
+            setRecords(res.items ?? [])
+            setTotal(res.total ?? 0)
+            setError(null)
+          })
+          .catch((err) => {
+            if (ignore) return
+            // Clear the list too, so another shape's or query's records are not
+            // shown as if they were this one's.
+            setRecords([])
+            setTotal(0)
+            setError(err?.response?.data?.detail || err.message || 'Could not load records')
+          })
+          .finally(() => {
+            if (!ignore) setLoading(false)
+          })
+      },
+      query ? SEARCH_DEBOUNCE_MS : 0
+    )
+    return () => {
+      ignore = true
+      clearTimeout(timer)
+    }
   }, [shape, query, refreshKey])
 
   const handleDelete = async (rec) => {
@@ -84,6 +113,11 @@ export default function ShapeRecordList({
       </div>
 
       {loading && <div className="record-list-loading">Loading…</div>}
+      {error && (
+        <div className="record-list-error" role="alert">
+          {error}
+        </div>
+      )}
 
       <ul className="record-list-items">
         {records.map((rec) => (
@@ -136,7 +170,9 @@ export default function ShapeRecordList({
             </div>
           </li>
         ))}
-        {!loading && records.length === 0 && <li className="record-empty">No records found</li>}
+        {!loading && !error && records.length === 0 && (
+          <li className="record-empty">No records found</li>
+        )}
       </ul>
     </div>
   )

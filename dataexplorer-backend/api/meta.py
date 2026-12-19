@@ -35,7 +35,7 @@ def get_schema_info(request: Request):
     template, for clients that render identifiers stored as text.
 
     Returns:
-        ``{"projectName": "…", "version": "2.2.2", "dataBaseUri": "https://…/data/",
+        ``{"projectName": "…", "version": "3.0.0", "dataBaseUri": "https://…/data/",
         "schemaBaseUri": "https://…/schema/", "externalIdLinks": {…}}``.
         ``version`` is ``null`` when the
         schema states no ``owl:versionInfo``.

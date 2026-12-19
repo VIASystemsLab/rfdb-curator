@@ -66,7 +66,7 @@ def test_place_plain_label_with_multiple_same_as_conforms() -> None:
 @prefix rfdb: <https://rosfeatr.eu/rdf/data/> .
 
 rfdb:TestPlace
-  a core:Place ;
+  a core:Place, core:City ;
   rdfs:label "Test Place" ;
   owl:sameAs <https://example.org/place/1>, <https://example.org/place/2> .
 """,
@@ -141,16 +141,16 @@ def test_source_shape_language_field_is_entity_search() -> None:
     )
 
 
-def test_contributor_shape_exposes_type_options() -> None:
-    """ContributorShape's shape-level sh:or/sh:class alternation surfaces as typeOptions.
+def test_donor_shape_exposes_type_options() -> None:
+    """DonorShape's shape-level sh:xone/sh:class alternation surfaces as typeOptions.
 
-    ContributorShape targets foaf:Agent but every focus node must also satisfy
-    `sh:or ( [sh:class foaf:Person] [sh:class foaf:Organization] )`. targetClass
+    DonorShape targets foaf:Agent but every focus node must also satisfy
+    `sh:xone ( [sh:class foaf:Person] [sh:class foaf:Organization] )`. targetClass
     alone can never satisfy that, so the extractor exposes the alternatives as
     typeOptions for the frontend to offer as a "which concrete type?" selector.
     """
     extractor = SchemaExtractor(str(SCHEMA_PATH))
-    shape = extractor.get_shape("https://rosfeatr.eu/rdf/schema/ContributorShape")
+    shape = extractor.get_shape("https://rosfeatr.eu/rdf/schema/DonorShape")
     assert shape is not None
     assert shape["targetClass"] == "foaf:Agent"
     assert shape["typeOptions"] == [
@@ -159,17 +159,50 @@ def test_contributor_shape_exposes_type_options() -> None:
     ]
 
 
-def test_only_contributor_shape_declares_type_options() -> None:
-    """No other shape accidentally matches the sh:or/sh:class alternation pattern.
+def test_type_options_only_on_donor_and_place() -> None:
+    """Only the shapes with a shape-level sh:class alternation get typeOptions.
 
-    Every other shape's sh:or usage in rfdb_schema.ttl is a
-    property-level datatype alternation (e.g. rdf:langString | xsd:string),
-    not a shape-level sh:class alternation. If a future schema edit adds a
-    shape-level sh:or with mixed constraints, this should stay empty; only a
-    clean sh:class-only alternation should ever populate typeOptions.
+    Every other sh:or in rfdb_schema.ttl is a property-level datatype
+    alternation (e.g. rdf:langString | xsd:string), not a shape-level sh:class
+    alternation. Only a clean sh:class-only alternation populates typeOptions.
     """
     extractor = SchemaExtractor(str(SCHEMA_PATH))
     shapes_with_options = [
         shape["id"] for shape in extractor.get_all_shapes() if shape["typeOptions"]
     ]
-    assert shapes_with_options == ["https://rosfeatr.eu/rdf/schema/ContributorShape"]
+    assert sorted(shapes_with_options) == [
+        "https://rosfeatr.eu/rdf/schema/DonorShape",
+        "https://rosfeatr.eu/rdf/schema/PlaceShape",
+    ]
+
+
+def test_place_offers_seven_labelled_levels() -> None:
+    """PlaceShape's sh:xone offers its seven levels, each labelled from its branch."""
+    shape = SchemaExtractor(str(SCHEMA_PATH)).get_shape("https://rosfeatr.eu/rdf/schema/PlaceShape")
+    options = shape["typeOptions"]
+    assert len(options) == 7
+    assert {"value": "core:City", "label": "City"} in options
+    assert all(o["label"] != o["value"] for o in options), "every level has a branch label"
+
+
+@pytest.mark.parametrize(
+    ("shape_name", "scheme"),
+    [
+        ("SubjectShape", "rfdb:SubjectScheme"),
+        ("RoleShape", "rfdb:RoleTypeScheme"),
+        ("SourceTypeShape", "rfdb:DocumentTypeScheme"),
+    ],
+)
+def test_concept_shapes_state_concept_and_fixed_scheme(shape_name: str, scheme: str) -> None:
+    """Subject, Role and Source Type carry skos:Concept and a fixed skos:inScheme.
+
+    The form writes both from the shape alone: skos:Concept as an additional type,
+    the scheme as a read-only fixed value.
+    """
+    shape = SchemaExtractor(str(SCHEMA_PATH)).get_shape(
+        f"https://rosfeatr.eu/rdf/schema/{shape_name}"
+    )
+    assert "skos:Concept" in shape["additionalTypes"]
+    in_scheme = next(p for p in shape["properties"] if p["path"] == "skos:inScheme")
+    assert in_scheme["type"] == "fixed"
+    assert in_scheme["fixedValue"] == {"@id": scheme}

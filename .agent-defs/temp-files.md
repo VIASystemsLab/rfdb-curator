@@ -15,9 +15,13 @@ list it before acting on it. Do not assume everything there is text.
 - **Never commit anything from `.temp/`.** Never `git add -f` a path under it.
 - **Two prefixes, so ownership is visible at a glance:**
   `temp-YYYYMMDD-<topic>.md` for the user's notes, `bot-YYYYMMDD-<topic>.md`
-  for yours. A labelling convention, not a permission boundary, on the same
-  reasoning as the `[BOT]` commit marker. Be correspondingly more careful with
-  `temp-*` files.
+  for yours.
+  A labelling convention, not a permission boundary, on the same reasoning as the `[BOT]` commit marker.
+  Be correspondingly more careful with `temp-*` files.
+- **Name a new file the way the others there are named.**
+  List `.temp/` first, and follow what it already does, such as a kind word after the date (`bot-YYYYMMDD-todo-<topic>.md`), a subdirectory or an `archive/`.
+  The date is the day the file is created, and it stays when the file is updated.
+  The topic is a few lowercase words joined by hyphens.
 - **Point-in-time findings go here, not into the README or the overview.**
   Suspected bugs, inconsistencies, things to verify: they go stale the moment
   someone fixes them, and stale documentation is worse than none. The overview

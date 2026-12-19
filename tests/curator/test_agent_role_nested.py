@@ -136,6 +136,7 @@ _STORED_WORK = f"""
 @prefix mm: <https://w3id.org/polifonia/ontology/music-meta/> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix rfdb: <{DATA}> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
 
 rfdb:stored_work a mm:MusicEntity, lrmoo:F1_Work ;
   rdfs:label "Stored Work"@en ;
@@ -148,13 +149,15 @@ rfdb:stored_work_ar_0 a core:AgentRole ;
 rfdb:person_y a core:Person ;
   rdfs:label "Librettist Y"@en .
 
-rfdb:role_librettist a core:Role ;
+rfdb:role_librettist a core:Role, skos:Concept ;
+  skos:inScheme rfdb:RoleTypeScheme ;
   rdfs:label "Librettist"@en .
 
 rfdb:person_x a core:Person ;
   rdfs:label "Composer X"@en .
 
-rfdb:role_composer a core:Role ;
+rfdb:role_composer a core:Role, skos:Concept ;
+  skos:inScheme rfdb:RoleTypeScheme ;
   rdfs:label "Composer"@en .
 """
 
