@@ -114,8 +114,9 @@ LONG_TEXT_PREDICATES=["http://purl.org/dc/terms/description", "http://www.w3.org
 ```
 
 Set it in both compose files' `x-long-text-predicates`, or in each service's
-`.env`. A field not listed still saves its full text; it is only shown on one
-line.
+`.env`. A field not listed still saves its full text, but it is shown on one
+line, and runs of whitespace in it, line breaks included, are collapsed to one
+space on save ([editor.md](editor.md#what-the-editor-does-with-input-before-saving)).
 
 ## External identifiers
 
@@ -129,7 +130,10 @@ EXTERNAL_ID_LINKS={"http://www.wikidata.org/prop/direct/P214": "https://viaf.org
 
 Wikidata lists the template for most authorities as the property's formatter
 URL (P1630). The form, the graph explorer and the reader's HTML page then show
-the value as a link.
+the value as a link, and the editor accepts a pasted link to the authority's
+page, keeping only the identifier. Give each such field an anchored `sh:pattern`
+for that to work: the rule and its limits are in
+[editor.md](editor.md#pasting-a-link-instead-of-the-identifier).
 
 ## Other names in search
 
