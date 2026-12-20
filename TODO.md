@@ -46,14 +46,6 @@ on it; where an open task builds on something already shipped, that context is n
   `build.rollupOptions.output.manualChunks` for large dependencies) rather than raising
   `build.chunkSizeWarningLimit`.
 
-- [ ] **Normalize whitespace in text inputs before saving.** The editor trims plain and
-  typed values, but not language-tagged ones (`toTypedLiteral` in
-  `curator-frontend/src/utils/jsonld.js`), so labels were saved with leading or trailing
-  spaces (" La *forza dell'amore e dell'odio"@it, "Pallavicino, Stefano Benedetto "@it).
-  Trim every literal, collapse runs of whitespace, and turn non-breaking spaces into plain
-  ones. Decide whether the curator backend should normalize too, for API clients that skip
-  the editor.
-
 ---
 
 ## Backend
@@ -87,6 +79,15 @@ on it; where an open task builds on something already shipped, that context is n
   the layout, then revisit the startup-load item above, the seeder, the wipe procedure in
   `.agent-defs/testing.md` and `meta/graphs`.
 
+- [ ] **A vocabulary release that changes a value leaves the old one behind.** Seeding
+  merges `VOCAB_PATH` into the store, so it adds the new triples but never removes the
+  ones a release dropped. rfdb-schema 3.1.1 swapped the label languages of six roles and
+  document types: a store seeded under 3.1.0 then holds both labels, and breaks
+  `sh:maxCount 1` on `rdfs:label`. Until a general fix exists, each such release needs a
+  one-off `DELETE DATA` of the triples only the old vocabulary file has. Fix it with the
+  reference-data item above: the vocabulary in its own graph, replaced as a whole on
+  seed. A curator's own additions to that vocabulary must then live elsewhere.
+
 - [ ] **REQUIRES BRAINSTORM — manage Julian vs Gregorian calendar dates.** Historical sources
   (especially pre-1918 Russian material) record dates in the Julian calendar, but XSD date
   datatypes carry no calendar-system information, so a value like `prism:publicationDate "1736"`
@@ -104,18 +105,6 @@ Changes that touch only the SHACL shapes or the RDF model are tracked in the
 schema repository, where this repository's `schema/rfdb_schema.ttl` comes from. Items here need work
 in this repository too.
 
-- [ ] **Migrate the deployed data to the 3.1.0 model.** The deployed store drifted from the model
-  long before 3.x, so start by exporting it and validating it against
-  `schema/rfdb_schema_no_recursion.ttl` to size the job.
-  Known gaps: places need exactly one level (`core:City`, `core:PhysicalSite` for venues, …);
-  subjects typed `cidoc:E89_Propositional_Object` become `source:Subject`, `skos:Concept` in
-  `rfdb:SubjectScheme`; donors need `foaf:Agent` plus exactly one of Person/Organization; works
-  linked from an Expression or Performance need both `lrmoo:F1_Work` and `mm:MusicEntity`; every
-  `lrmoo:F1_Work` needs exactly one title; Agent Roles carry only declared properties; every
-  subject, role and source type the curator created needs `skos:Concept` and its scheme
-  (`rfdb:SubjectScheme`, `rfdb:RoleTypeScheme`, `rfdb:DocumentTypeScheme`). Back up
-  first and count each change with a `SELECT` before writing.
-
 - [ ] **Validate text and link form, not only structure.** The deployed data passed 3.1.0
   with errors the shapes do not catch:
   - labels with leading or trailing spaces
@@ -129,21 +118,26 @@ in this repository too.
   SHACL cannot express belongs in the editor: normalize a Wikidata page URL to the entity
   IRI on input.
 
-- [ ] **Links that loop back to the same record.** The link picker offers the record being
-  edited, so a Place can fall within itself. The same holds for any shape whose link fields
-  point at its own shape (`cidoc:P89_falls_within`, `skos:broader`, …). Fix it for every link
-  field, not for Place:
-  1. The picker leaves out the record being edited.
-  2. For longer loops (A within B within A), find a general rule: a SHACL-SPARQL constraint
-     upstream on every such property, or an editor check that walks the chain before saving.
+  The editor now normalizes whitespace before saving (`normalizeText` in
+  `curator-frontend/src/utils/jsonld.js`), but a client that calls the curator API directly
+  skips it. Decide whether the curator backend should normalize too, or reject such values.
+
+- [ ] **Links that loop back to the same record.** The link picker leaves out the record being
+  edited in every top-level link field (`excludeIri` in `EntitySearch.jsx`), so a Place can no
+  longer fall within itself. Still open, for any shape whose link fields point at its own
+  shape (`cidoc:P89_falls_within`, `skos:broader`, …), not for Place alone:
+  - The nested editors of helper shapes (`AnonymousEntityEditor.jsx`) do not pass the record's
+    IRI yet. Check first that a helper's link to its own parent record is never legitimate.
+  - Longer loops (A within B within A) are accepted. Find a general rule: a SHACL-SPARQL
+    constraint upstream on every such property, or an editor check that walks the chain
+    before saving.
 
 - [ ] **Clearer help text for external identifiers.** The VIAF and RISM descriptions in the
   schema explain how Wikidata stores the value, not what a curator should type. They should
-  say: paste the number (`44588699`) or the whole link. The editor rejects a pasted link
-  (`http://viaf.org/viaf/44588699` fails the field's `sh:pattern`). It should keep the
-  identifier from any link on the template's site: the shortest trailing part of the path
-  that matches the pattern. That works for VIAF and RISM alike. The descriptions are copied
-  from upstream, so ask there once the editor accepts links.
+  say: paste the number (`44588699`) or the whole link. The editor now keeps the identifier
+  from a pasted link on the template's site (`identifierFromUrl` in
+  `curator-frontend/src/utils/externalIds.js`), so the text can say so. The descriptions are
+  copied from upstream, so ask there.
 
 - [ ] **Links that state several classes, in the class-only fallback.** A link field picks its
   candidates from the form its `sh:node` names, which is the intended path; every link in the

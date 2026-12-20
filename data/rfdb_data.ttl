@@ -91,8 +91,8 @@ rfdb:Place_P2 a core:Place, core:City ;
     geo:long 9.19 .
 
 rfdb:Cantante a core:Role, skos:Concept ;
-    rdfs:label "Cantante"@it ;
-    skos:altLabel "Singer"@en ;
+    rdfs:label "Singer"@en ;
+    skos:altLabel "Cantante"@it ;
     skos:inScheme rfdb:RoleTypeScheme .
 
 rfdb:HO_1 a core:Organization ;

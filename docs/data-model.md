@@ -7,7 +7,7 @@ schema. This page lists only what the application itself relies on.
 The schema this repository ships is the rfdb model, maintained upstream in
 [rfdb-schema](https://github.com/VIASystemsLab/rfdb-schema). Its general
 modelling rules are in upstream's
-[application-rules.md](https://github.com/VIASystemsLab/rfdb-schema/blob/v3.0.0/docs/application-rules.md)
+[application-rules.md](https://github.com/VIASystemsLab/rfdb-schema/blob/v3.1.1/docs/application-rules.md)
 and are not repeated here: model alignment, explicit `@type`, literal, language
 and date policies, IRI rules, and naming across layers. For how shapes become
 forms and how validation runs, see [architecture.md](architecture.md).
@@ -76,42 +76,11 @@ validate against existing related records is in
 
 ## Shape constraints the editor understands
 
-Each property shape becomes one form field. The widget follows from its
-constraints, checked in this order:
-
-| Constraint | Widget |
-|---|---|
-| `sh:in` | choice list |
-| `sh:datatype rdf:langString` | text with a language tag; a repeatable list when `sh:maxCount` is absent or above 1 |
-| `sh:datatype` among `xsd:date`, `xsd:gYear`, `xsd:gYearMonth` (directly or in a datatype `sh:or`) | date with a chosen precision; `xsd:gYear` alone is a year input |
-| `sh:datatype` `xsd:decimal`, `xsd:integer` or `xsd:int` | number |
-| any other `sh:datatype` | text |
-| `sh:node` pointing at a helper shape, or `sh:nodeKind sh:BlankNode` | inline nested editor |
-| `sh:node` whose shape targets `schema:DigitalDocument` | file upload (see below) |
-| `sh:class`, or `sh:node` pointing at a standalone shape | search over existing records |
-| `sh:nodeKind sh:IRI` without a class | IRI input |
-| `sh:hasValue` | fixed value: shown read-only and written on every save |
-
-Other conventions:
-
-- **Type choice.** A shape-level `sh:xone` or `sh:or` whose branches are each
-  one `sh:class` becomes a required type selector on the form (for example
-  person or organization). The chosen class is written beside the target class.
-  Annotations on a branch do not count; its `rdfs:label` is the option's label
-  (English for now), else the class's prefixed name.
-- **Language tags.** The tag is kept through JSON-LD and RDF export, and
-  `sh:uniqueLang true` is enforced per language.
-- **Date precision.** A year-only or year-month value is stored as entered,
-  never promoted to a full date.
-- **Long text.** SHACL has no long-text hint, so the predicates listed in the
-  `LONG_TEXT_PREDICATES` setting get a multi-line input. Any other text field
-  gets a single line and saves the same way.
-- **Field names.** `sh:name` gives the label, English first, then untagged,
-  then any language.
-- **External identifiers.** An identifier stored as text (a VIAF or RISM ID)
-  is shown as a link when the `EXTERNAL_ID_LINKS` setting has a URL template
-  for its predicate. A text field's `sh:pattern` is checked in the form before
-  the link appears.
+Each property shape becomes one form field, and its constraints choose the widget: choice
+lists, language-tagged text, dates with a precision, numbers, links to other records,
+nested editors, file uploads, fixed values, and a type selector from a shape-level
+`sh:xone` or `sh:or` of classes. The full mapping, and what the editor does with input
+before saving, are in [editor.md](editor.md).
 
 ---
 
@@ -195,6 +164,6 @@ The rfdb schema, at the release recorded in
 | `skos:` | Preferred and alternate labels. |
 
 Its modelling decisions and their rationale are in upstream's
-[data-model.md](https://github.com/VIASystemsLab/rfdb-schema/blob/v3.0.0/docs/data-model.md),
+[data-model.md](https://github.com/VIASystemsLab/rfdb-schema/blob/v3.1.1/docs/data-model.md),
 and its external identifiers (VIAF, RISM) in
-[external-identifiers.md](https://github.com/VIASystemsLab/rfdb-schema/blob/v3.0.0/docs/external-identifiers.md).
+[external-identifiers.md](https://github.com/VIASystemsLab/rfdb-schema/blob/v3.1.1/docs/external-identifiers.md).

@@ -19,6 +19,8 @@
  *   field    {object}    - Property descriptor (nestedShape, nodeClass, minCount, maxCount)
  *   control  {object}    - react-hook-form control
  *   name     {string=}   - Override field path (required for nested/AnonymousEntityEditor usage)
+ *   excludeIri {string=} - IRI never offered: the record being edited, so no link field
+ *                          can point a record at itself. Longer loops are not checked here.
  */
 import { useCallback } from 'react'
 import { Controller } from 'react-hook-form'
@@ -57,7 +59,7 @@ function truncate(text, max) {
   return s.length > max ? `${s.slice(0, max)}…` : s
 }
 
-export default function EntitySearch({ field, control, name }) {
+export default function EntitySearch({ field, control, name, excludeIri }) {
   const fieldName = name || field.path
   const loadOptions = useCallback(
     async (inputValue) => {
@@ -65,6 +67,7 @@ export default function EntitySearch({ field, control, name }) {
         const targetShape = field.nestedShape ?? field.nodeClass ?? ''
         const results = await apiClient.searchEntities(targetShape, inputValue)
         return results
+          .filter((r) => r.uri !== excludeIri)
           .map((r) => ({
             value: r.uri,
             label: r.label ?? compactIri(r.uri),
@@ -76,7 +79,7 @@ export default function EntitySearch({ field, control, name }) {
         return []
       }
     },
-    [field.nodeClass, field.nestedShape]
+    [field.nodeClass, field.nestedShape, excludeIri]
   )
 
   const isMulti = field.maxCount !== 1
@@ -88,6 +91,9 @@ export default function EntitySearch({ field, control, name }) {
       rules={{ required: field.minCount > 0 }}
       render={({ field: ctrl }) => (
         <AsyncSelect
+          // react-select loads defaultOptions once and keeps its cache when loadOptions
+          // changes: remount per record, so the list never carries the last record's exclusion.
+          key={excludeIri ?? ''}
           isMulti={isMulti}
           loadOptions={loadOptions}
           defaultOptions

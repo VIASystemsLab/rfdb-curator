@@ -26,34 +26,34 @@ rfdb:Libretto a core:Type, skos:Concept ;
   skos:inScheme rfdb:DocumentTypeScheme .
 
 rfdb:LibrettoStampa a core:Type, skos:Concept ;
-  rdfs:label "Libretto a stampa"@it ;
-  skos:altLabel "Printed libretto"@en ;
+  rdfs:label "Printed libretto"@en ;
+  skos:altLabel "Libretto a stampa"@it ;
   skos:inScheme rfdb:DocumentTypeScheme ;
   skos:broader rfdb:Libretto .
 
 rfdb:LibrettoManoscritto a core:Type, skos:Concept ;
-  rdfs:label "Libretto manoscritto"@it ;
-  skos:altLabel "Manuscript libretto"@en ;
+  rdfs:label "Manuscript libretto"@en ;
+  skos:altLabel "Libretto manoscritto"@it ;
   skos:inScheme rfdb:DocumentTypeScheme ;
   skos:broader rfdb:Libretto .
 
 # --- Role type vocabulary ---
 rfdb:Compositore a core:Role, skos:Concept ;
-  rdfs:label "Compositore"@it ;
-  skos:altLabel "Composer"@en ;
+  rdfs:label "Composer"@en ;
+  skos:altLabel "Compositore"@it ;
   skos:inScheme rfdb:RoleTypeScheme .
 
 rfdb:Librettista a core:Role, skos:Concept ;
-  rdfs:label "Librettista"@it ;
-  skos:altLabel "Librettist"@en ;
+  rdfs:label "Librettist"@en ;
+  skos:altLabel "Librettista"@it ;
   skos:inScheme rfdb:RoleTypeScheme .
 
 rfdb:Autore a core:Role, skos:Concept ;
-  rdfs:label "Autore"@it ;
-  skos:altLabel "Author"@en ;
+  rdfs:label "Author"@en ;
+  skos:altLabel "Autore"@it ;
   skos:inScheme rfdb:RoleTypeScheme .
 
 rfdb:Traduttore a core:Role, skos:Concept ;
-  rdfs:label "Traduttore"@it ;
-  skos:altLabel "Translator"@en ;
+  rdfs:label "Translator"@en ;
+  skos:altLabel "Traduttore"@it ;
   skos:inScheme rfdb:RoleTypeScheme .

@@ -198,7 +198,7 @@ into its own in-memory index at startup.
 Two behaviors matter when adding or changing a shape, and both are documented elsewhere:
 
 - **Helper/bridge vs. standalone-entity classification** — whether a shape renders as a top-level record or as a nested inline editor is derived from the schema (whether it declares an `rdfs:label` property), not hardcoded per class name. Check both the SHACL shape and the resulting `/api/v1/dataexplorer/shapes` metadata before changing frontend code. See [architecture.md](architecture.md#helperbridge-shape-classification).
-- **Modeling rationale** — why the rfdb model uses `cidoc:P19_was_intended_use_of` and `cidoc:P16_used_specific_object` side by side, and `dcterms:contributor` with `rfdbs:DonorShape`. These belong to the model, so they are documented upstream, in [data-model.md](https://github.com/VIASystemsLab/rfdb-schema/blob/v3.0.0/docs/data-model.md).
+- **Modeling rationale** — why the rfdb model uses `cidoc:P19_was_intended_use_of` and `cidoc:P16_used_specific_object` side by side, and `dcterms:contributor` with `rfdbs:DonorShape`. These belong to the model, so they are documented upstream, in [data-model.md](https://github.com/VIASystemsLab/rfdb-schema/blob/v3.1.1/docs/data-model.md).
 
 ---
 

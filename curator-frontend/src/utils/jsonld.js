@@ -81,6 +81,20 @@ function toEntityReference(entry) {
 }
 
 /**
+ * Text as it should be stored: non-breaking spaces become plain spaces, the ends are trimmed,
+ * and a single-line value has every run of whitespace collapsed to one space. Multi-line text
+ * (`field.longText`) keeps its line breaks; only spaces and tabs at line ends are dropped.
+ *
+ * @param {*}       value     - Raw text from the form.
+ * @param {boolean} multiline - Whether the field is a multi-line text area.
+ * @returns {string} The normalized text.
+ */
+export function normalizeText(value, multiline = false) {
+  const text = String(value).replace(/\u00a0/g, ' ')
+  return (multiline ? text.replace(/[ \t]+$/gm, '') : text.replace(/\s+/g, ' ')).trim()
+}
+
+/**
  * Convert a scalar form value to its typed JSON-LD literal representation
  * based on the field schema type and datatype.
  *
@@ -101,10 +115,10 @@ function toTypedLiteral(field, value) {
   if (isBlank(value)) return undefined
 
   if (field.type === 'lang-string' || field.datatype === 'rdf:langString') {
-    const literalValue = typeof value === 'object' ? value?.__value : value
+    const rawValue = typeof value === 'object' ? value?.__value : value
     const language = typeof value === 'object' ? value?.__lang : undefined
-    if (isBlank(literalValue)) return undefined
-    const literal = { '@value': literalValue }
+    if (isBlank(rawValue)) return undefined
+    const literal = { '@value': normalizeText(rawValue, field.longText) }
     if (language) literal['@language'] = language
     return literal
   }
@@ -140,7 +154,7 @@ function toTypedLiteral(field, value) {
     return { '@value': String(value).trim(), '@type': field.datatype }
   }
 
-  return String(value).trim()
+  return normalizeText(value, field.longText)
 }
 
 /**
