@@ -22,7 +22,7 @@
     "preview": "vite preview"
   },
   "type": "module",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "allowScripts": {
     "esbuild@0.28.2": true
   }
