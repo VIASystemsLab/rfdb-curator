@@ -31,8 +31,10 @@ checked in this order:
 
 Other conventions:
 
-- **Field names.** `sh:name` gives the label, English first, then untagged, then any
-  language. `sh:description` is shown under it as help text.
+- **Field names and help text.** `sh:name` gives the label and `sh:description` the help
+  text shown under it, for a field and for a whole form: each English first, then
+  untagged, then any language. `rdfs:comment` on a shape is never shown: it holds notes
+  for modellers.
 - **Type choice.** A shape-level `sh:xone` or `sh:or` whose branches are each one
   `sh:class` becomes a required type selector on the form (for example person or
   organization). The chosen class is written beside the target class. Annotations on a

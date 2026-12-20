@@ -280,7 +280,9 @@ class SchemaExtractor:
         """Extract all relevant metadata for a single NodeShape."""
         g = self.graph
         label = self._preferred_label(shape_uri) or _curie(shape_uri, self._namespaces)
-        description = g.value(shape_uri, SH.description) or g.value(shape_uri, RDFS.comment) or ""
+        # Help text is sh:description only: rdfs:comment on a shape holds notes for
+        # modellers (rfdb-schema 3.1.1, docs/application-rules.md), not form text.
+        description = self._english_annotation(shape_uri, SH.description)
         target_class = g.value(shape_uri, SH.targetClass)
         shape_role = self._infer_shape_role(shape_uri)
 
@@ -371,7 +373,7 @@ class SchemaExtractor:
             return None
 
         name = _english_first([o for o in g.objects(prop_node, SH.name) if isinstance(o, Literal)])
-        description = g.value(prop_node, SH.description) or ""
+        description = self._english_annotation(prop_node, SH.description)
         datatype = g.value(prop_node, SH.datatype)
 
         # Collect datatype options from sh:or lists (e.g. xsd:gYear | xsd:gYearMonth | xsd:date)
@@ -503,6 +505,15 @@ class SchemaExtractor:
         if labels:
             return _english_first(labels)
         return _english_first([o for o in g.objects(shape_uri, SH.name) if isinstance(o, Literal)])
+
+    def _english_annotation(self, node: URIRef, predicate: URIRef) -> str:
+        """Return ``predicate`` on ``node`` in English, else untagged, else any; "" if absent.
+
+        Help text comes in several languages (``sh:description "…"@en, "…"@it``), and
+        ``Graph.value`` would return an arbitrary one.
+        """
+        literals = [o for o in self.graph.objects(node, predicate) if isinstance(o, Literal)]
+        return str(_english_first(literals) or "")
 
     def _infer_nested_shape_role(self, nested_shape: URIRef | None) -> str | None:
         """Return the shape role of a nested shape, or None if no nested shape."""
