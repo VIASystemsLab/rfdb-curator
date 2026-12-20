@@ -7,7 +7,7 @@ schema. This page lists only what the application itself relies on.
 The schema this repository ships is the rfdb model, maintained upstream in
 [rfdb-schema](https://github.com/VIASystemsLab/rfdb-schema). Its general
 modelling rules are in upstream's
-[application-rules.md](https://github.com/VIASystemsLab/rfdb-schema/blob/v3.0.0/docs/application-rules.md)
+[application-rules.md](https://github.com/VIASystemsLab/rfdb-schema/blob/v3.1.1/docs/application-rules.md)
 and are not repeated here: model alignment, explicit `@type`, literal, language
 and date policies, IRI rules, and naming across layers. For how shapes become
 forms and how validation runs, see [architecture.md](architecture.md).
@@ -164,6 +164,6 @@ The rfdb schema, at the release recorded in
 | `skos:` | Preferred and alternate labels. |
 
 Its modelling decisions and their rationale are in upstream's
-[data-model.md](https://github.com/VIASystemsLab/rfdb-schema/blob/v3.0.0/docs/data-model.md),
+[data-model.md](https://github.com/VIASystemsLab/rfdb-schema/blob/v3.1.1/docs/data-model.md),
 and its external identifiers (VIAF, RISM) in
-[external-identifiers.md](https://github.com/VIASystemsLab/rfdb-schema/blob/v3.0.0/docs/external-identifiers.md).
+[external-identifiers.md](https://github.com/VIASystemsLab/rfdb-schema/blob/v3.1.1/docs/external-identifiers.md).

@@ -79,6 +79,15 @@ on it; where an open task builds on something already shipped, that context is n
   the layout, then revisit the startup-load item above, the seeder, the wipe procedure in
   `.agent-defs/testing.md` and `meta/graphs`.
 
+- [ ] **A vocabulary release that changes a value leaves the old one behind.** Seeding
+  merges `VOCAB_PATH` into the store, so it adds the new triples but never removes the
+  ones a release dropped. rfdb-schema 3.1.1 swapped the label languages of six roles and
+  document types: a store seeded under 3.1.0 then holds both labels, and breaks
+  `sh:maxCount 1` on `rdfs:label`. Until a general fix exists, each such release needs a
+  one-off `DELETE DATA` of the triples only the old vocabulary file has. Fix it with the
+  reference-data item above: the vocabulary in its own graph, replaced as a whole on
+  seed. A curator's own additions to that vocabulary must then live elsewhere.
+
 - [ ] **REQUIRES BRAINSTORM — manage Julian vs Gregorian calendar dates.** Historical sources
   (especially pre-1918 Russian material) record dates in the Julian calendar, but XSD date
   datatypes carry no calendar-system information, so a value like `prism:publicationDate "1736"`

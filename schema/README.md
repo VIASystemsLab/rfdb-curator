@@ -13,16 +13,16 @@ example data that go with it. Model changes go upstream, not into these files.
 | | |
 | - | - |
 | Upstream | <https://github.com/VIASystemsLab/rfdb-schema> |
-| Release | `v3.1.0` (`owl:versionInfo "3.1.0"` in `rfdb_schema.ttl`) |
-| Commit | `4687112b9278f7a0b8ff01f4dd3febd8187661d1` |
-| Copied | 2026-12-17 |
+| Release | `v3.1.1` (`owl:versionInfo "3.1.1"` in `rfdb_schema.ttl`) |
+| Commit | `18956e75fa33fd284efe48e7888f0174504a5ed7` |
+| Copied | 2026-12-20 |
 
 | Local file | Upstream path | Git blob id at the release |
 | - | - | - |
-| `schema/rfdb_schema.ttl` | `schema/schema.ttl` | `f6310adb087fb39526b8201ed07fc711da69dfe4` |
-| `schema/rfdb_schema_no_recursion.ttl` | `schema/schema_no_recursion.ttl` | `59657df5d9e169ba094e8343d61e25a1cf43f22a` |
-| `data/rfdb_vocab.ttl` | `data/vocab.ttl` | `75e2eda6d1ff8dbc997dab267979889aa040a69a` |
-| `data/rfdb_data.ttl` | `data/examples/data.ttl` | `2a09c47048bbe0d436c35438093cc549837d2631` |
+| `schema/rfdb_schema.ttl` | `schema/schema.ttl` | `8baa2bca99b8b417d8f4f5064a6bce0c71d7c207` |
+| `schema/rfdb_schema_no_recursion.ttl` | `schema/schema_no_recursion.ttl` | `3ac2b92added44c29a2f452ab9a20289dbf00572` |
+| `data/rfdb_vocab.ttl` | `data/vocab.ttl` | `f690716c081a3e1dbaaac1112b56e13859b232e5` |
+| `data/rfdb_data.ttl` | `data/examples/data.ttl` | `393fbe865c52247937f985e2ebf17200514b22e6` |
 
 ## Checking the copy
 
